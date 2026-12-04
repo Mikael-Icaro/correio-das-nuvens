@@ -1,6 +1,7 @@
 """Monta a arte do Correio das Nuvens a partir do Sunny Land (ansimuz, CC0), 16 px por unidade."""
 import os, glob, shutil
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
+import gen_cenario
 import gen_raposa
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -154,7 +155,7 @@ def efeitos():
         c.putpixel((x, 1), (255, 255, 255, a))
     save(c, "fx_streak")
     save(pix(["...w...", "...w...", "..www..", "wwwwwww", "..www..", "...w...", "...w..."], {"w": "#ffffff"}), "fx_spark")
-    save(pix(["wwwwwwww", "wrwwwwrw", "wwrwwrww", "wwwrrwww", "wwwwwwww"], {"w": "#fff4dc", "r": "#d9485c"}), "fx_paper")
+    save(pix(["wwwwwwww", "wssssssw", "wwwrrwww", "wwwrrwww", "ssssssss"], {"w": "#fff4dc", "s": "#e3cfa8", "r": "#d9485c"}), "fx_paper")
     c = novo(16, 16)
     ImageDraw.Draw(c).ellipse([1, 1, 14, 14], outline=(255, 255, 255, 255))
     save(c, "fx_ring")
@@ -201,4 +202,5 @@ cenario()
 efeitos()
 interface()
 gen_raposa.main()  # raposa, chapéu de hélice e ícone
+gen_cenario.main()  # casas, menina e fundos
 print(len(glob.glob(os.path.join(OUT, "*.png"))), "imagens")

@@ -274,26 +274,53 @@ PAS = [
     ["..ooo.ooo..", "..o9oko7o..", "..o0oko8o..", "..ooojooo..", "....oJo...."],
 ]
 
-# chapéu do mapa: desenhado maior (cerca de 1,5x), no mesmo pixel
-GORRO_CHAO = [".......ooo.......",
-              ".....ooqhhoo.....",
-              "...ooqRRhjjGoo...",
-              "..oqqRRxhjJGGGo..",
-              ".oqRRRxxhjJGGGgo.",
-              ".oqRRRxhjjJJGGgo.",
-              "oUUUBBBBBBBBBbbbo",
-              "obbbbbbbbbbbbbbbo",
-              ".ooooooooooooooo."]
-PAS_CHAO = [
-    ["ooooooo...ooooooo", "oqqRRxxo.ohhjjJJo", ".ooooooojooooooo.", ".......ojo.......", ".......oJo......."],
-    ["...ooooo.ooooo...", "...oqRxxohjjJo...", "....oooojoooo....", ".......ojo.......", ".......oJo......."],
-    [".......ooo.......", "......oqhxo......", "......oRjxo......", ".......ojo.......", ".......oJo......."],
-    ["...ooooo.ooooo...", "...ohjJJoqRRxo...", "....oooojoooo....", ".......ojo.......", ".......oJo......."],
-]
+# chapéu do mapa: bem maior que a carta (27 px de largura), no mesmo pixel
+def chapeu_chao(fase):
+    im = Image.new("RGBA", (27, 30), (0, 0, 0, 0))
+    p = {}
+    cx = 13
+    for j in range(11):                                   # cúpula em 4 gomos, luz de cima à esquerda
+        meia = round(11 * (1 - ((10 - j) / 11.0) ** 2) ** 0.5)
+        for x in range(cx - meia, cx + meia + 1):
+            u = (x - cx) / float(meia or 1)
+            tons = "782" if u < -0.5 else "213" if u < 0.02 else "546" if u < 0.55 else "466"
+            p[(x, 7 + j)] = tons[0] if j < 2 else tons[2] if (j > 8 or x == cx + meia) else tons[1]
+    for p0 in ((8, 10), (9, 9), (10, 9), (8, 11)):         # brilho
+        p[p0] = "9"
+    for x in range(1, 26):                                 # aba azul
+        p[(x, 18)] = "U" if x < 15 else "B"
+        p[(x, 19)] = "b"
+    meia = (10, 7, 2, 7)[fase]                             # pás: abrem e fecham ao girar
+    for lado in (-1, 1):
+        claro = (lado < 0) == (fase != 3)
+        for d in range(1, meia + 1):
+            x = cx + lado * d
+            gordo = 1 < d < meia
+            for y in ((1, 2, 3) if gordo else (2,)):
+                p[(x, y)] = ("7" if y == 1 else "8") if claro else ("9" if y == 1 else "0")
+    for y in range(2, 7):
+        p[(cx, y)] = "h" if y < 4 else "J"
+    borda = {(x + a, y + b) for x, y in p for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(p)
+    for q in borda:
+        p[q] = "o"
+    for (x, y), ch in p.items():
+        if 0 <= x < 27 and 0 <= y < 30:
+            im.putpixel((x, y), rgb(ch))
+    return im
 
 
-def chapeu(im, x, y, fase):
+# ponta da orelha de trás, de fora da cúpula: o gorro cobre a base e sobram 2 px ou mais
+ORELHA_FORA = [".oo..",
+               "oeeo.",
+               "oeCLo",
+               "oFCLF",
+               ".oFLF"]
+
+
+def chapeu(im, x, y, fase, orelha=True):
     """(x,y): canto da aba; a cúpula sobe 2 linhas (11x8) e as pás ficam por cima"""
+    if orelha:      # só na cabeça: o chapéu solto não leva orelha
+        mapa(im, ORELHA_FORA, x - 3, y - 1)
     mapa(im, PAS[fase], x, y - 6)
     mapa(im, GORRO, x, y - 2)
 
@@ -312,19 +339,16 @@ def main():
                 im.save(os.path.join(OUT, "helicep_hero_%s_%d_%d.png" % (nome, k, fase)))
     for fase in range(4):
         im = Image.new("RGBA", (13, 14), (0, 0, 0, 0))
-        chapeu(im, 1, 6, fase)
+        chapeu(im, 1, 6, fase, orelha=False)
         im.save(os.path.join(OUT, "helice_%d.png" % fase))
-        im = Image.new("RGBA", (19, 16), (0, 0, 0, 0))
-        mapa(im, PAS_CHAO[fase], 1, 1)
-        mapa(im, GORRO_CHAO, 1, 6)
-        im.save(os.path.join(OUT, "helicechao_%d.png" % fase))
-    # halo em degraus, atrás do chapéu do mapa
-    halo = Image.new("RGBA", (29, 29), (0, 0, 0, 0))
-    for y in range(29):
-        for x in range(29):
-            d = ((x - 14) ** 2 + (y - 14) ** 2) ** 0.5
-            a = 210 if d <= 9 else 140 if d <= 11.5 else 70 if d <= 14 else 0
-            halo.putpixel((x, y), (255, 238, 150, a))
+        chapeu_chao(fase).save(os.path.join(OUT, "helicechao_%d.png" % fase))
+    # halo em degraus, atrás do chapéu do mapa (centro 4 px acima, no meio do chapéu)
+    halo = Image.new("RGBA", (39, 39), (0, 0, 0, 0))
+    for y in range(39):
+        for x in range(39):
+            d = ((x - 19) ** 2 + (y - 15) ** 2) ** 0.5
+            if d <= 17.5:
+                halo.putpixel((x, y), (255, 238, 150, 200 if d <= 11 else 120 if d <= 14 else 60))
     halo.save(os.path.join(OUT, "brilho_helice.png"))
     icone = Image.new("RGBA", (33, 33), "#49eaff")
     icone.alpha_composite(carteiro("idle", 0), (2, 0))
