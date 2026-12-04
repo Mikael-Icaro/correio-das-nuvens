@@ -1,0 +1,83 @@
+foto 01_menu
+jogar
+espera 1
+foto 02_inicio
+anda 9
+anda 16
+pula 20
+corre 26
+pula 33
+anda 35
+foto 03_robo
+anda 37
+pula 40
+espera 0.3
+anda 45
+sobe 8
+foto 04_corda
+sobe 10.6
+lado 1
+espera 0.3
+anda 50
+anda 57
+foto 05_marco
+anda 60
+corre 60.4
+ar 67
+foto 06_vento
+ar 74
+pousa
+foto 07_pouso
+anda 80
+anda 91
+salta 98
+anda 99
+espera 0.5
+foto 08_mola
+espera 0.5
+anda 100
+pousa
+salta 105
+anda 107.4
+balsa > 112
+balsa < 110.6
+foto 09_balsa
+pula 110.4
+balsa > 115.4
+pula 119.5
+anda 123
+foto 10_relogio
+anda 125
+sobe 15.6
+lado 1
+anda 128
+foto 11_alto
+anda 129.6
+pousa
+anda 130
+corre 130.4
+ar 140
+ar 146
+pousa
+anda 151
+anda 157
+foto 12_posto
+anda 160
+espera 4
+foto 13_vitoria
+menu
+jogar 1
+anda 9
+pausa 1
+foto 14_pausa
+pausa 0
+espera 0.5
+tp 29 6
+espera 1
+tp 29 -2
+espera 1
+tp 29 -2
+espera 1
+tp 29 -2
+espera 2.5
+foto 15_fimdejogo
