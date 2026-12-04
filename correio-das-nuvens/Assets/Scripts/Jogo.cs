@@ -204,17 +204,18 @@ public class Jogo : MonoBehaviour
     {
         yield return new WaitForSeconds(1.1f);
         Fim("A entrega falhou", "As cartas voaram de volta para as nuvens.\n\nCartas: " + Sessao.cartas + " / " + Sessao.cartasMeta +
-            "\nPontos: " + Sessao.pontos);
+            "\nPontos: " + Sessao.pontos, -100f);
     }
 
-    void Fim(string titulo, string corpo)
+    // a derrota tem menos texto: os botões sobem para não sobrar vão
+    void Fim(string titulo, string corpo, float botoes = -140f)
     {
         Transform t = UI.Tela(raiz, "fim", 25);
         UI.Veu(t, new Color(0.17f, 0.14f, 0.31f, 0.5f));
         UnityEngine.UI.Image c = UI.Imagem(t, "ui_panel", UI.Meio, Vector2.zero, new Vector2(640f, 580f));
         UI.Texto(c.transform, titulo, 44, UI.Laranja, UI.Meio, new Vector2(0f, 225f), new Vector2(600f, 60f));
         UI.Texto(c.transform, corpo, 25, UI.Tinta, UI.Meio, new Vector2(0f, 55f), new Vector2(580f, 260f));
-        MenuLista.Criar(t, -140f, ("Jogar de novo", Comecar), ("Menu principal", MostrarMenu));
+        MenuLista.Criar(t, botoes, ("Jogar de novo", Comecar), ("Menu principal", MostrarMenu));
     }
 }
 
