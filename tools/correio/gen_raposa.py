@@ -14,7 +14,7 @@ SUN = os.path.join(RAIZ, "assets-terceiros", "sunny-land", "sprites", "player")
 C = {
     "o": "#322338", "n": "#1d0f20",
     "d": "#9c3426", "F": "#d4562a", "L": "#f58a35",            # pelo
-    "c": "#d99a72", "C": "#ffdfb4", "W": "#fffaf0", "s": "#d9c4c0",  # focinho, peito, ponta da cauda
+    "c": "#d99a72", "C": "#ffdfb4", "W": "#fffaf0", "T": "#fff0d6", "s": "#d9c4c0",  # focinho, peito, ponta da cauda
     "e": "#5e2c36",                                            # ponta da orelha
     "b": "#27397a", "B": "#3f66c4", "U": "#7fabf4",            # quepe
     "y": "#c8862c", "Y": "#ffd45c",
@@ -67,6 +67,8 @@ def cauda(g, pose):
 def pelo(g, pose):
     r = dict(g)
     t = cauda(g, pose)
+    if pose == "jump" and any(x <= 9 and y <= 18 for x, y in cauda(g, "idle")):
+        pose, t = "idle", cauda(g, "idle")      # na queda a cauda sobe, como em pé
     for (x, y), ch in g.items():
         if ch == "F":
             if g.get((x, y + 1)) == "o" or g.get((x + 1, y)) == "o":
@@ -77,14 +79,15 @@ def pelo(g, pose):
         xs, ys = [p[0] for p in t], [p[1] for p in t]
         for x, y in t:
             sombra = g[(x, y)] == "c"
+            # borda lisa (sem dentes, que pareciam dedos) e creme claro em vez de branco puro
             if pose == "climb":          # de costas: cauda no meio, ponta para baixo
-                ponta = y >= max(ys) - 4 + (x % 2)
+                ponta = y >= max(ys) - 2
             elif pose == "jump":         # esticada para trás
-                ponta = x <= min(xs) + 3 + (y % 2)
+                ponta = x <= min(xs) + 2
             else:                        # em pé: ponta para cima
-                ponta = y <= min(ys) + 3 + (x % 2)
+                ponta = y <= min(ys) + 2
             if ponta:
-                r[(x, y)] = "s" if sombra else "W"
+                r[(x, y)] = "C" if sombra else "T"
             else:
                 r[(x, y)] = "d" if sombra else ("L" if g.get((x, y - 1)) not in ("C", "c") else "F")
     # orelhas de ponta escura: as três primeiras linhas do desenho
@@ -96,7 +99,7 @@ def pelo(g, pose):
 
 
 def focinho(r, g, pose):
-    """nariz preto e ponta do focinho 1 px à frente, para ler como raposa"""
+    """nariz delicado na ponta do focinho"""
     if pose not in ("idle", "run", "jump"):
         return
     olho = [(x, y) for (x, y), ch in g.items() if ch == "W" and 8 < x]
@@ -108,10 +111,7 @@ def focinho(r, g, pose):
         return
     tx = max(x for x, _ in faixa)
     ty = min(y for x, y in faixa if x == tx)
-    mapa_pts = {(tx, ty - 1): "n", (tx + 1, ty - 1): "n", (tx, ty): "n", (tx + 1, ty): "n", (tx - 1, ty): "W",
-                (tx - 2, ty): "W", (tx + 2, ty - 1): "o", (tx + 2, ty): "o", (tx, ty - 2): "o", (tx + 1, ty - 2): "o",
-                (tx + 1, ty + 1): "o", (tx, ty + 1): "o", (tx - 1, ty + 1): "C"}
-    r.update(mapa_pts)
+    r[(tx, ty)] = "n"      # um ponto só, dentro da silhueta original
 
 
 QUEPE = ["..ooooo....",
