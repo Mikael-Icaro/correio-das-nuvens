@@ -154,7 +154,22 @@ def terra():
             c.save(os.path.join(OUT, "tile_%d_%d.png" % (m, v)))
 
 
+def rato():
+    """pelo claro para o gambá não sumir nos morros escuros; contorno do pacote mantido"""
+    troca = {(52, 84, 135): (196, 186, 206), (152, 202, 214): (244, 240, 248)}
+    for i in range(4):
+        im = abre("sunny-land", "sprites", "opossum", "opossum-%d.png" % (i + 1))
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                c = px[x, y]
+                if c[3] and c[:3] in troca:
+                    px[x, y] = troca[c[:3]] + (c[3],)
+        im.save(os.path.join(OUT, "robot_%d.png" % i))
+
+
 def main():
+    rato()
     terra()
     casas()
     meninas()

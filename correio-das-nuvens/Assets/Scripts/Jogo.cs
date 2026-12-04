@@ -186,7 +186,7 @@ public class Jogo : MonoBehaviour
         Sessao.pontos += bonusTempo + bonusVida;
         Sessao.SalvarRecorde();
         Fim("Entrega concluída!",
-            "Cartas: " + Sessao.cartas + " de " + Sessao.cartasTotal + "\nMoedas: " + Sessao.moedas +
+            "Cartas: " + Sessao.cartas + " / " + Sessao.cartasMeta + "\nMoedas: " + Sessao.moedas +
             "\nTempo: " + (tempo / 60) + ":" + (tempo % 60).ToString("00") + "  (bônus " + bonusTempo + ")" +
             "\nVidas restantes: " + Sessao.vidas + "  (bônus " + bonusVida + ")\n\nTotal: " + Sessao.pontos);
     }
@@ -203,7 +203,7 @@ public class Jogo : MonoBehaviour
     IEnumerator Derrota()
     {
         yield return new WaitForSeconds(1.1f);
-        Fim("A entrega falhou", "As cartas voaram de volta para as nuvens.\n\nCartas: " + Sessao.cartas + " de " + Sessao.cartasMeta +
+        Fim("A entrega falhou", "As cartas voaram de volta para as nuvens.\n\nCartas: " + Sessao.cartas + " / " + Sessao.cartasMeta +
             "\nPontos: " + Sessao.pontos);
     }
 
