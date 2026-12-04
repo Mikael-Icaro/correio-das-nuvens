@@ -190,22 +190,24 @@ public static class Fx
     {
         GameObject go = new GameObject("texto");
         go.transform.SetParent(Pai, false);
-        go.transform.position = new Vector3(pos.x, pos.y + 0.4f, 0f);
-        for (int i = 0; i < 2; i++)
+        go.transform.position = new Vector3(pos.x, pos.y + 1.8f, 0f);
+        // quatro cópias escuras fazem o contorno; a última é a letra
+        Vector3[] desvio = { Vector3.left, Vector3.right, Vector3.up, Vector3.down, Vector3.zero };
+        for (int i = 0; i < desvio.Length; i++)
         {
-            GameObject g = new GameObject(i == 0 ? "sombra" : "frente");
+            GameObject g = new GameObject(i < 4 ? "contorno" : "frente");
             g.transform.SetParent(go.transform, false);
-            g.transform.localPosition = i == 0 ? new Vector3(0.04f, -0.05f, 0f) : Vector3.zero;
+            g.transform.localPosition = desvio[i] * 0.06f;
             TextMesh tm = g.AddComponent<TextMesh>();
             tm.font = Res.Fonte;
             tm.text = texto;
             tm.fontSize = 64;
             tm.characterSize = 0.06f;
             tm.anchor = TextAnchor.MiddleCenter;
-            tm.color = i == 0 ? new Color(0.17f, 0.14f, 0.31f) : cor;
+            tm.color = i < 4 ? new Color(0.17f, 0.14f, 0.31f) : cor;
             MeshRenderer mr = g.GetComponent<MeshRenderer>();
             mr.sharedMaterial = tm.font.material;
-            mr.sortingOrder = 20 + i;
+            mr.sortingOrder = i < 4 ? 20 : 21;
         }
         Particula_Sobe s = go.AddComponent<Particula_Sobe>();
         s.fim = Time.time + 0.9f;

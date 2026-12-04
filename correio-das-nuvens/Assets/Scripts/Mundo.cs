@@ -140,7 +140,7 @@ public class Mundo : MonoBehaviour
     public static void Fundo(Transform pai, Transform cam)
     {
         Camada.Criar(pai, cam, "bg_0", -40, 1f, 0f, 1.2f);
-        Camada.Criar(pai, cam, "bg_1", -20, 0.6f, 0f, -11.5f);
+        Camada.Criar(pai, cam, "bg_1", -20, 0.6f, 0f, -10f);
     }
 
     Transform Filho(string nome)

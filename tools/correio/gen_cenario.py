@@ -96,7 +96,7 @@ def fundos():
     f = Image.new("RGBA", (larg, alt), (0, 0, 0, 0))
     m = morro()
     f.paste((50, 87, 98, 255), (0, 160, larg, alt))
-    for x, desce in ((96, 58), (0, 0), (338, 30), (250, 74), (470, 6), (672, 64), (584, 46), (790, 18), (884, 84)):
+    for x, desce in ((96, 22), (0, 0), (338, 8), (250, 28), (470, 2), (672, 26), (584, 18), (790, 6), (884, 32)):
         for dx in (x - larg, x, x + larg):
             c = Image.new("RGBA", (larg, alt), (0, 0, 0, 0))
             c.paste(m.crop((0, 0, 176, alt - desce)), (dx, desce))
@@ -130,7 +130,32 @@ def fundos():
     ceu.save(os.path.join(OUT, "bg_0.png"))
 
 
+def terra():
+    """pedras em dois tons no miolo roxo da terra, luz de cima à esquerda"""
+    ts = abre("sunny-land", "environment", "layers", "tileset.png")
+    pedras = {"G": ["..cccc...", ".cmmmmm..", "cmmmmmmd.", ".mmmmmdd.", "..ddddd.."],
+              "P": [".ccc.", "cmmmd", ".ddd."],
+              "s": ["dd"]}
+    cores = {"c": (160, 98, 104, 255), "m": (130, 79, 94, 255), "d": (76, 46, 70, 255)}
+    lugares = ((("G", 1, 2), ("s", 12, 5), ("P", 9, 10)), (("P", 8, 1), ("G", 4, 8), ("s", 2, 3)),
+               (("P", 2, 11), ("s", 6, 5), ("P", 10, 5)))
+    for m in range(16):
+        col = 1 if not m & 8 else (5 if not m & 2 else 3)
+        lin = 1 if not m & 1 else (5 if not m & 4 else 3)
+        base = ts.crop((col * 16, lin * 16, col * 16 + 16, lin * 16 + 16))
+        for v in range(3):
+            c = base.copy()
+            for nome, ox, oy in lugares[v]:
+                pontos = [(ox + i, oy + j, ch) for j, l in enumerate(pedras[nome]) for i, ch in enumerate(l) if ch != "."]
+                # só sobre o roxo liso: grama e beiradas ficam como estão
+                if all(x < 16 and y < 16 and base.getpixel((x, y)) == (105, 63, 85, 255) for x, y, _ in pontos):
+                    for x, y, ch in pontos:
+                        c.putpixel((x, y), cores[ch])
+            c.save(os.path.join(OUT, "tile_%d_%d.png" % (m, v)))
+
+
 def main():
+    terra()
     casas()
     meninas()
     fundos()

@@ -310,17 +310,20 @@ def chapeu_chao(fase):
 
 
 # ponta da orelha de trás, de fora da cúpula: o gorro cobre a base e sobram 2 px ou mais
-ORELHA_FORA = [".oo..",
-               "oeeo.",
-               "oeCLo",
-               "oFCLF",
-               ".oFLF"]
+ORELHA_FORA = ["oo.....",
+               "oeo....",
+               "oFeo...",
+               "oFCeo..",
+               ".oCCo..",
+               ".oFCeo.",
+               "..oFCeo",
+               "..oFLFo"]
 
 
 def chapeu(im, x, y, fase, orelha=True):
     """(x,y): canto da aba; a cúpula sobe 2 linhas (11x8) e as pás ficam por cima"""
     if orelha:      # só na cabeça: o chapéu solto não leva orelha
-        mapa(im, ORELHA_FORA, x - 3, y - 1)
+        mapa(im, ORELHA_FORA, x - 5, y - 4)
     mapa(im, PAS[fase], x, y - 6)
     mapa(im, GORRO, x, y - 2)
 
