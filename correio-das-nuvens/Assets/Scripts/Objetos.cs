@@ -84,7 +84,7 @@ public class Plataforma : MonoBehaviour
     }
 }
 
-public enum TipoItem { Carta, Moeda, GuardaChuva, Relogio, Vida }
+public enum TipoItem { Carta, Moeda, ChapeuHelice, Relogio, Vida }
 
 public class Item : MonoBehaviour
 {
@@ -121,11 +121,11 @@ public class Item : MonoBehaviour
                 Som.Toca("coin", 0.7f);
                 Fx.Estouro(p, "fx_spark", new Color(1f, 0.8f, 0.2f), 5, 3f);
                 break;
-            case TipoItem.GuardaChuva:
-                Sessao.guardaChuva = true;
+            case TipoItem.ChapeuHelice:
+                Sessao.chapeuHelice = true;
                 Som.Toca("power");
                 Fx.Anel(p, new Color(1f, 0.55f, 0.7f));
-                Jogo.I.hud.Aviso("Guarda-chuva: protege de um dano", 3f);
+                Jogo.I.hud.Aviso("Chapéu de hélice: protege de um dano", 3f);
                 break;
             case TipoItem.Relogio:
                 Sessao.lentoAte = Time.time + 8f;

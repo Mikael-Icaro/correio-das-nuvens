@@ -11,7 +11,8 @@ public class Hero : MonoBehaviour
 
     Rigidbody2D rb;
     CapsuleCollider2D col;
-    SpriteRenderer sr, guarda;
+    SpriteRenderer sr, helice;
+    float giro;
     Anim anim;
     Sprite[] fParado, fAndar, fCorrer, fPulo, fQueda, fVento, fDano, fCorda, fFesta;
 
@@ -62,19 +63,27 @@ public class Hero : MonoBehaviour
         fFesta = Res.Frames("hero_cheer", 2);
         anim.Tocar(fParado, 3f);
 
-        GameObject g = new GameObject("GuardaChuva");
+        // camada do chapéu: mesmo quadro e pivô da raposa, então anda junto com a cabeça
+        GameObject g = new GameObject("ChapeuHelice");
         g.transform.SetParent(transform, false);
-        g.transform.localPosition = new Vector3(0f, 2.2f, 0f);
-        guarda = g.AddComponent<SpriteRenderer>();
-        guarda.sprite = Res.S("shieldfx_0");
-        guarda.sortingOrder = 11;
-        guarda.enabled = false;
+        helice = g.AddComponent<SpriteRenderer>();
+        helice.sortingOrder = 11;
+        helice.enabled = false;
+    }
+
+    void LateUpdate()
+    {
+        helice.enabled = Sessao.chapeuHelice && sr.enabled;
+        if (!helice.enabled) return;
+        // a pá gira mais depressa no ar e correndo
+        giro += Time.deltaTime * (!noChao || Mathf.Abs(rb.linearVelocity.x) > VelAndar + 0.5f ? 24f : 12f);
+        helice.sprite = Res.S("helicep_" + sr.sprite.name + "_" + (int)giro % 4);
+        helice.flipX = sr.flipX;
     }
 
     void Update()
     {
         if (Time.timeScale == 0f) return;
-        guarda.enabled = Sessao.guardaChuva;
         if (festa) { anim.Tocar(fFesta, 4f); return; }
         if (!congelado && Ctl.PuloApertado) bufferAte = Time.time + 0.12f;
         Animar();
@@ -300,12 +309,18 @@ public class Hero : MonoBehaviour
         invencivelAte = Time.time + 1.4f;
         travaAte = Time.time + 0.35f;
         Cam.I.Treme(0.2f, 0.16f);
-        if (Sessao.guardaChuva)
+        if (Sessao.chapeuHelice)
         {
-            Sessao.guardaChuva = false;
+            Sessao.chapeuHelice = false;
+            // o chapéu salta da cabeça e cai girando
+            Particula solto = Particula.Nova(Fx.Pai, "helice_0", (Vector2)transform.position + new Vector2(0f, 1.8f), Color.white, 12);
+            solto.vel = new Vector2(-lado * 3f, 6f);
+            solto.gravidade = 16f;
+            solto.giro = lado * 360f;
+            solto.vida = 0.9f;
             Som.Toca("shieldbreak");
             Fx.Estouro(Centro, "fx_spark", new Color(1f, 0.5f, 0.65f), 12, 5f);
-            Fx.Texto(Centro, "Guarda-chuva!", Color.white);
+            Fx.Texto(Centro, "Chapéu de hélice!", Color.white);
             return;
         }
         Som.Toca("hurt");

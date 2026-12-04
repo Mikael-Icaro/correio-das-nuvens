@@ -90,7 +90,7 @@ public static class Sessao
 {
     public const int VidasMax = 5;
     public static int pontos, vidas, cartas, cartasTotal, cartasMeta, moedas;
-    public static bool guardaChuva;
+    public static bool chapeuHelice;
     public static float lentoAte, tempo;
 
     // fator de velocidade dos obstáculos (relógio)
@@ -101,7 +101,7 @@ public static class Sessao
     public static void Nova()
     {
         pontos = 0; vidas = 3; cartas = 0; moedas = 0; tempo = 0f;
-        guardaChuva = false; lentoAte = 0f;
+        chapeuHelice = false; lentoAte = 0f;
     }
 
     public static void SalvarRecorde()

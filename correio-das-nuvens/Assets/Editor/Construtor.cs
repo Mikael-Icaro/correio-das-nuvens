@@ -29,7 +29,7 @@ public class Importador : AssetPostprocessor
         s.spriteAlignment = (int)SpriteAlignment.Custom;
         Vector2 pivo = new Vector2(0.5f, 0.5f);
         // quem pisa no chão tem o pivô nos pés
-        foreach (string p in new[] { "hero_", "menina_", "sapo_", "robot", "check", "goal_", "sign", "spring_", "hazard_", "deco_" })
+        foreach (string p in new[] { "hero_", "helicep_", "menina_", "sapo_", "robot", "check", "goal_", "sign", "spring_", "hazard_", "deco_" })
             if (n.StartsWith(p)) pivo = new Vector2(0.5f, 0f);
         if (n.StartsWith("under_") || n.StartsWith("plat_")) pivo = new Vector2(0.5f, 1f);
         s.spritePivot = pivo;

@@ -1,6 +1,7 @@
 """Monta a arte do Correio das Nuvens a partir do Sunny Land (ansimuz, CC0), 16 px por unidade."""
 import os, glob, shutil
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
+import gen_raposa
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 SUN = os.path.join(RAIZ, "assets-terceiros", "sunny-land")
@@ -43,85 +44,6 @@ def pix(linhas, cores):
     return c
 
 
-# roupa de carteiro: o = contorno do pacote, três tons por peça
-ROUPA = {"o": "#332b40", "b": "#3f66c4", "B": "#7fa8f2", "d": "#2b4189", "y": "#ffd45c",
-         "m": "#8a5238", "M": "#c4855a", "e": "#5e3436", "w": "#fff4dc", "r": "#d9485c"}
-BONE = ["..ooooo....",
-        ".oBBBbbo...",
-        "oBBbbybbo..",
-        "obbbbbbbooo",
-        "oddddddddBo",
-        ".oooooooooo"]
-BONE_COSTAS = [".ooooooo.", "oBBBbbbbo", "oBbbbbbbo", "obbbbbbdo", "oddddddddo"[:9], ".ooooooo."]
-BONE_FRENTE = ["..ooooo..", ".oBBbbbo.", "oBbbybbbo", "obbbbbbdo", "odddddddo", ".ooooooo."]
-BOLSA = ["..owwo..",
-         ".owrrwo.",
-         "oooooooo",
-         "oMMMMmmo",
-         "oMmyymeo",
-         "ommmmeeo",
-         ".oooooo."]
-# por quadro: centro x e topo y do boné, canto x e y da bolsa
-POSES = {
-    "idle": [(17, 10, 7, 21), (17, 11, 7, 22), (17, 12, 7, 23), (17, 11, 7, 22)],
-    "run": [(17, 9, 8, 21), (17, 8, 7, 20), (17, 9, 8, 21), (17, 9, 8, 21), (17, 8, 8, 20), (17, 9, 8, 21)],
-    "jump": [(18, 8, 8, 19), (18, 7, 6, 20)],
-    "climb": [(16, 8, 12, 19), (16, 8, 12, 19), (16, 8, 12, 19)],
-    "hurt": [(16, 8, 21, 21), (16, 8, 21, 21)],
-}
-
-
-def carteiro(pose, i):
-    im = L("sprites/player/%s/player-%s-%d.png" % (pose, pose, i + 1))
-    cx, cy, bx, by = POSES[pose][i]
-    c = novo(33, 32)
-    c.alpha_composite(im)
-    d = ImageDraw.Draw(c)
-    if pose == "climb":
-        d.line([(cx - 5, cy + 8), (bx + 1, by + 2)], fill=ROUPA["e"])
-        d.line([(cx + 5, cy + 8), (bx + 6, by + 2)], fill=ROUPA["e"])
-        chapeu = pix(BONE_COSTAS, ROUPA)
-    else:
-        alca = (cx + 3, cy + 11) if pose != "hurt" else (cx - 5, cy + 11)
-        d.line([alca, (bx + 4, by + 2)], fill=ROUPA["e"], width=2)
-        d.line([alca, (bx + 4, by + 1)], fill=ROUPA["M"])
-        chapeu = pix(BONE_FRENTE if pose == "hurt" else BONE, ROUPA)
-    c.alpha_composite(pix(BOLSA, ROUPA), (bx, by))
-    c.alpha_composite(chapeu, (cx - 4, cy))
-    return c
-
-
-def heroi():
-    def seq(nome, pose, ordem):
-        for k, i in enumerate(ordem):
-            save(carteiro(pose, i), "hero_%s_%d" % (nome, k))
-
-    seq("idle", "idle", [0, 1, 2, 3])
-    seq("walk", "run", [0, 1, 2, 3, 4, 5, 0, 3])
-    seq("run", "run", [0, 1, 2, 3, 4, 5, 0, 3])
-    seq("jump", "jump", [0])
-    seq("fall", "jump", [1])
-    seq("wind", "jump", [0, 0])
-    seq("climb", "climb", [0, 1, 2, 1])
-    seq("hurt", "hurt", [0])
-    seq("cheer", "jump", [0, 1])
-
-
-def folha_roupa(destino):
-    """prancha antes/depois para o dono"""
-    quadros = [(p, i) for p in POSES for i in range(len(POSES[p]))]
-    k, col = 6, 6
-    lin = (len(quadros) + col - 1) // col
-    f = Image.new("RGBA", (col * 33 * k, lin * (32 * k + 24)), "#5aa9c8")
-    d = ImageDraw.Draw(f)
-    fonte = ImageFont.truetype(FONTE, 16)
-    for n, (p, i) in enumerate(quadros):
-        x, y = (n % col) * 33 * k, (n // col) * (32 * k + 24)
-        f.alpha_composite(carteiro(p, i).resize((33 * k, 32 * k), Image.NEAREST), (x, y))
-        d.text((x + 70, y + 32 * k), "%s %d" % (p, i + 1), font=fonte, fill="#10202a")
-    f.save(destino)
-
-
 def bichos_e_itens():
     anim("bird", "eagle/eagle-attack", [1, 2, 3, 4])
     anim("robot", "opossum/opossum", [1, 2, 3, 4])
@@ -133,14 +55,6 @@ def bichos_e_itens():
                  "kwwwwwrrrrwwwwwk", "kwwwwwwrrwwwwwwk", "kwwwwwwwwwwwwwwk", "kwwwwwwwwwwwwwwk", "kssssssssssssssk", "kkkkkkkkkkkkkkkk"],
                 {"k": TINTA, "w": "#fff4dc", "s": "#d9a877", "r": "#d9485c"})
     seq_flutua(6, carta, "letter", [0, -1, -2, -2, -1, 0])
-    guarda = pix([".......kk.......", "....kkkrrkkk....", "..kkrwwrrwwrkk..", ".krrwwrrrrwwrrk.", ".krwwrrrrrrwwrk.", "krrwwrrrrrrwwrrk",
-                  "kkkkkkkkkkkkkkkk", ".......km.......", ".......km.......", ".......km.......", ".......km.......", "....km.km.......", ".....kmk........"],
-                 {"k": TINTA, "w": "#fff4dc", "r": "#d9485c", "m": MADEIRA})
-    seq_flutua(4, guarda, "umbrella", [0, -1, -1, 0])
-    for i in range(2):
-        c = novo(32, 26)
-        c.alpha_composite(guarda.resize((32, 26), Image.NEAREST))
-        save(c, "shieldfx_%d" % i)
     rel = pix([".kk......kk.", "kyykkkkkkyyk", ".kkwwwwwwkk.", ".kwwwkwwwwk.", "kwwwwkwwwwwk", "kwwwwkkkwwwk", "kwwwwwwwwwwk", ".kwwwwwwwwk.",
                ".kkwwwwwwkk.", "..kkkkkkkk..", ".kk......kk."], {"k": TINTA, "w": "#bff4ee", "y": "#ffc94a"})
     seq_flutua(4, rel, "clock", [0, -1, -1, 0])
@@ -278,18 +192,13 @@ def interface():
         d.text((x, y), texto, font=f, fill=cor, stroke_width=2, stroke_fill=TINTA)
     save(logo, "ui_logo")
 
-    icone = Image.new("RGBA", (33, 33), "#49eaff")
-    icone.alpha_composite(carteiro("idle", 0), (2, 0))
-    save(icone.resize((264, 264), Image.NEAREST), "icon")
-
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
-heroi()
 bichos_e_itens()
 moradores()
 cenario()
 efeitos()
 interface()
-folha_roupa(os.path.join(RAIZ, "entrega", "raposa-carteiro.png"))
+gen_raposa.main()  # raposa, chapéu de hélice e ícone
 print(len(glob.glob(os.path.join(OUT, "*.png"))), "imagens")

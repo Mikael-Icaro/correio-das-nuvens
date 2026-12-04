@@ -108,7 +108,7 @@ public class Jogo : MonoBehaviour
             "Pausa: Esc ou P      Som: N\n\nRecolha as cartas e leve ao posto do correio.\nPule dentro do vento para ganhar impulso.",
             () => Trocar(ajuda, principal));
         Cartao(creditos, "Créditos",
-            "Correio das Nuvens\nTrabalho de Game Development · UniFECAF\n\nArte: Sunny Land e Sunny Land Forest, de ansimuz (CC0)\nTrilha e efeitos: gerados por código do projeto\n" +
+            "Correio das Nuvens\nTrabalho de Game Development · UniFECAF\n\nArte: Sunny Land e Forest (ansimuz, CC0); raposa própria\nTrilha e efeitos: gerados por código do projeto\n" +
             "Fonte Comfortaa, de Johan Aakerlund\n(SIL Open Font License)\nFeito com Unity",
             () => Trocar(creditos, principal));
         ajuda.gameObject.SetActive(false);

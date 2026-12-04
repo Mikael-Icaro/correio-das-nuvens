@@ -76,7 +76,7 @@ public class Mundo : MonoBehaviour
                         break;
                     case 'o': CriarItem(TipoItem.Carta, "letter", 6, centro); Sessao.cartasTotal++; break;
                     case 'c': CriarItem(TipoItem.Moeda, "coin", 4, centro); break;
-                    case 'U': CriarItem(TipoItem.GuardaChuva, "umbrella", 4, centro); break;
+                    case 'U': CriarItem(TipoItem.ChapeuHelice, "helice", 4, centro); break;
                     case 'K': CriarItem(TipoItem.Relogio, "clock", 4, centro); break;
                     case '+': CriarItem(TipoItem.Vida, "heal", 4, centro); break;
                     case 'r': CriarInimigo(false, pe); break;

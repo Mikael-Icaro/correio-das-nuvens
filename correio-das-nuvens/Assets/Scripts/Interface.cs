@@ -221,7 +221,7 @@ public class Hud : MonoBehaviour
 
         string e = "Moedas " + Sessao.moedas;
         if (Time.time < Sessao.lentoAte) e += "  ·  Relógio " + Mathf.CeilToInt(Sessao.lentoAte - Time.time) + "s";
-        else if (Sessao.guardaChuva) e += "  ·  Protegido";
+        else if (Sessao.chapeuHelice) e += "  ·  Protegido";
         extra.text = e;
 
         Hero h = Hero.I;
