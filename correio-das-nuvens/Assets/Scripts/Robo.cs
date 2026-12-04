@@ -47,6 +47,11 @@ public class Robo : MonoBehaviour
             case "espia":
                 Debug.Log("QA espia heroi " + h.transform.position.ToString("F2") + " chao " + h.NoChao + " v " + h.Velocidade + " balsa " + FindAnyObjectByType<Plataforma>().transform.position.ToString("F2"));
                 break;
+            case "ferir": h.Ferir(h.transform.position.x + 1f); yield return new WaitForSeconds(v); break;
+            case "chapeu": Sessao.chapeuHelice = true; yield return null; break;
+            case "lento": Time.timeScale = v; break;
+            case "dispara": Ctl.simX = v; Ctl.simCorre = p.Length > 2; break;   // segura a direção até "para"
+            case "para": Solta(); break;
             case "menu": Jogo.I.MostrarMenu(); yield return new WaitForSeconds(1f); break;
             case "pausa": Jogo.I.Pausar(v > 0f); yield return new WaitForSecondsRealtime(0.5f); break;
             case "foto":

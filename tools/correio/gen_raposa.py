@@ -20,7 +20,12 @@ C = {
     "y": "#c8862c", "Y": "#ffd45c",
     "m": "#6a3630", "M": "#9c5a38", "N": "#d0925a",            # couro
     "r": "#d9485c", "w": "#fff4dc",
-    "R": "#e0485a", "q": "#ff8f7c", "x": "#9c2646", "G": "#45bfa0", "g": "#2a7d6e",
+    "R": "#bc5249", "q": "#dd7f65", "x": "#873440", "G": "#4f9680", "g": "#35695f",
+    "j": "#d6a652", "J": "#a06f38", "h": "#f1dc9a",
+    # chapéu na cabeça (amarelo e verde-água vivos) e pás claras
+    "1": "#ffd21f", "2": "#fff6a8", "3": "#e59a0c", "4": "#14cdb6", "5": "#9af7e4", "6": "#0b8c85",
+    "7": "#ffb49c", "8": "#ff735c", "9": "#ffffff", "0": "#a9e4ff",
+    "k": "#f3e8d2", "K": "#c4ad8c",                           # poeira
 }
 
 
@@ -121,13 +126,13 @@ QUEPE = ["..ooooo....",
          "obbbbbbbUUo",
          ".oooooooooo"]
 QUEPE_COSTAS = [".ooooooo.", "oUUUBBBbo", "oUBBBBBbo", "oBBBBBBbo", "obbbbbbbo", ".ooooooo."]
-QUEPE_FRENTE = ["..ooooo..", ".oUUBBbo.", "oUByYBBbo", "oBByyBBbo", "obbbbbbbo", ".ooooooo."]
+# sem carta branca na aba: no peito ela lia como dentes
 BOLSA = ["..ooo..",
-         ".owrwo.",
+         ".om.mo.",
          "ooooooo",
          "oNNNNMo",
-         "oMYYMmo",
-         "oMMMmmo",
+         "ommYmmo",
+         "oMMMMmo",
          ".ooooo."]
 # por quadro: x e y do quepe (centro, topo) e canto da bolsa
 POSES = {
@@ -135,22 +140,104 @@ POSES = {
     "run": [(17, 9, 8, 21), (17, 8, 7, 20), (17, 9, 8, 21), (17, 9, 8, 21), (17, 8, 8, 20), (17, 9, 8, 21)],
     "jump": [(18, 8, 8, 19), (18, 7, 6, 20)],
     "climb": [(16, 8, 12, 19), (16, 8, 12, 19), (16, 8, 12, 19)],
-    "hurt": [(16, 8, 21, 21), (16, 8, 21, 21)],
+    "hurt": [(17, 8, 6, 20)],
 }
 
 
-def carteiro(pose, i):
-    g, tam = ler(pose, i)
+def olho_de_tras(r, g):
+    """o branco do olho de trás encostava no contorno e lia como buraco: vira pelo"""
+    for (x, y), ch in g.items():
+        if ch == "W" and g.get((x + 1, y)) == "o" and g.get((x - 1, y)) == "o":
+            r[(x, y)] = "F"
+
+
+def machucada(r):
+    """dano: a mesma raposa de lado, na queda, com o olho apertado (>)"""
+    olhos = [p for p, ch in r.items() if ch in "Wo" and 15 <= p[0] <= 23 and 15 <= p[1] <= 17
+             and any(r.get((p[0] + a, p[1] + b)) == "W" for a in (-2, -1, 0, 1, 2) for b in (-1, 0, 1))]
+    for p in olhos:
+        r[p] = "F"
+    for p in ((17, 14), (18, 15), (19, 15), (18, 16), (17, 17)):
+        r[p] = "o"
+
+
+# orelha de trás: a ponta passa 3 px acima do quepe
+ORELHA = [".o....",
+          "oeo...",
+          "oeFo..",
+          "oFCLo.",
+          "oFCLFo"]
+# cauda em cunha, ponta creme para cima; vai atrás do corpo
+CAUDA = [".ooooo......",
+         "oTTTTTo.....",
+         "oTWTTTTo....",
+         "oTTTTTLLo...",
+         "oCCTFLLLFo..",
+         ".oCdFLLLLFo.",
+         ".oddFFLLFFFo",
+         "..oddFFFFFFF",
+         "...odddFFFFF",
+         "....oodddFFF",
+         "......ooodFF",
+         ".........ooo"]
+# pernas da corrida: passada aberta e troca de pé
+PERNAS = {
+    "aberta": ["......oFFFFFFo......",
+               "....ooFFFooFFFoo....",
+               "..ooFFdoo..ooFFdoo..",
+               ".ooooo........ooooo.",
+               ".oooo.........oooooo"],
+    "troca": [".......oFFFFo.......",
+              "......oFFooFFo......",
+              "....ooFdo..oFFoo....",
+              "...ooooo....ooooo...",
+              "...oooo.....oooooo.."],
+}
+POEIRA = [[".kk....", "kkkk.k.", "KkkKkk.", ".KK.KK."],
+          ["k...k..", ".kk....", "kkKk.kk", ".KK..K."]]
+
+
+def corta_cauda(r, limite, base):
+    """tira a cauda pequena do original e fecha o contorno do corpo"""
+    fora = [p for p in r if p[0] <= limite and p[1] < base]
+    for p in fora:
+        del r[p]
+    for x, y in fora:
+        if any(r.get((x + a, y + b), "o") != "o" for a, b in ((1, 0), (0, 1), (0, -1))):
+            r[(x, y)] = "o"
+
+
+def inclina(x, y):
+    """correr: tronco e cabeça jogados para a frente; os pés ficam"""
+    return x + (3 if y <= 19 else 2 if y <= 22 else 1 if y <= 25 else 0), y
+
+
+def carteiro(pose, i, correndo=False, k=0):
+    g, tam = ler("jump", 1) if pose == "hurt" else ler(pose, i)
     cx, cy, bx, by = POSES[pose][i]
-    r = pelo(g, pose)
-    focinho(r, g, pose)
+    desenho = "jump" if pose == "hurt" else pose
+    r = pelo(g, desenho)
+    focinho(r, g, desenho)
+    if desenho != "climb":
+        olho_de_tras(r, g)
+    if pose == "hurt":
+        machucada(r)
+    if correndo:
+        r = {inclina(*p): ch for p, ch in r.items()}
+        cx, bx, by = cx + 3, bx - 1, by - 2      # a bolsa voa para trás
     im = Image.new("RGBA", (33, 32), (0, 0, 0, 0))
+    de_lado = pose in ("idle", "run", "hurt") or (pose == "jump" and i == 1)
+    if de_lado:
+        corta_cauda(r, 11 if correndo else 10, by + 2)
+        mapa(im, CAUDA, bx - 5, by - 9)
+    if correndo:
+        r = {p: ch for p, ch in r.items() if p[1] < 28}
+        mapa(im, PERNAS["aberta" if k % 4 < 2 else "troca"], 8, 27)
     for (x, y), ch in r.items():
         if x < 33 and y < 32:
             im.putpixel((x, y), rgb(ch))
     # alça fina, só sobre o corpo
-    a = {"climb": [((cx - 5, cy + 8), (bx + 1, by + 3)), ((cx + 5, cy + 8), (bx + 6, by + 3))],
-         "hurt": [((cx - 5, cy + 11), (bx + 3, by + 3))]}.get(pose, [((cx + 2, cy + 12), (bx + 5, by + 3))])
+    a = {"climb": [((cx - 5, cy + 8), (bx + 1, by + 3)), ((cx + 5, cy + 8), (bx + 6, by + 3))]}.get(pose, [])      # de lado, a alça sob o focinho lia como boca
     for (x0, y0), (x1, y1) in a:
         n = max(abs(x1 - x0), abs(y1 - y0), 1)
         for k in range(n + 1):
@@ -159,7 +246,10 @@ def carteiro(pose, i):
                 im.putpixel(p, rgb("m"))
     by += 4 if pose == "climb" else 2
     mapa(im, BOLSA, bx, by)
-    mapa(im, {"climb": QUEPE_COSTAS, "hurt": QUEPE_FRENTE}.get(pose, QUEPE), cx - 4, cy - 1)
+    if correndo:
+        mapa(im, POEIRA[k % 2], 1, 28)
+    mapa(im, ORELHA, cx - 5, cy - 4)
+    mapa(im, {"climb": QUEPE_COSTAS}.get(pose, QUEPE), cx - 4, cy - 1)
     return im
 
 
@@ -169,41 +259,73 @@ SEQ = {"idle": ("idle", [0, 1, 2, 3]), "walk": ("run", [0, 1, 2, 3, 4, 5, 0, 3])
 
 # ---------- chapéu de hélice (substitui o quepe) ----------
 GORRO = ["....ooo....",
-         "..ooqYGoo..",
-         ".oqRRYYGGo.",
-         "oqRRRYYGGgo",
+         "..oo254oo..",
+         ".o2211554o.",
+         ".o21114454o",
+         "o2111144466",
+         "o3111344466",
          "oUBBBBBBBbo",
          ".ooooooooo."]
-# quatro fases das pás, acima do gorro
+# quatro fases das pás, acima do gorro: duas cores claras de cada lado
 PAS = [
-    ["ooooo.ooooo", "oqRRRoYYYYo", "ooooohooooo", "....oyo...."],
-    ["..ooo.ooo..", "..oRRoYYo..", "..ooohooo..", "....oyo...."],
-    ["....ooo....", "...oRhYo...", "....ohoo...", "....oyo...."],
-    ["..ooo.ooo..", "..oYYoRRo..", "..ooohooo..", "....oyo...."],
+    ["ooooo.ooooo", "o777oko999o", "o888oko000o", "ooooojooooo", "....oJo...."],
+    ["..ooo.ooo..", "..o7oko9o..", "..o8oko0o..", "..ooojooo..", "....oJo...."],
+    ["....ooo....", "...o7k9o...", "...o8k0o...", "....ohoo...", "....oJo...."],
+    ["..ooo.ooo..", "..o9oko7o..", "..o0oko8o..", "..ooojooo..", "....oJo...."],
 ]
-C["h"] = "#fff3a8"
+
+# chapéu do mapa: desenhado maior (cerca de 1,5x), no mesmo pixel
+GORRO_CHAO = [".......ooo.......",
+              ".....ooqhhoo.....",
+              "...ooqRRhjjGoo...",
+              "..oqqRRxhjJGGGo..",
+              ".oqRRRxxhjJGGGgo.",
+              ".oqRRRxhjjJJGGgo.",
+              "oUUUBBBBBBBBBbbbo",
+              "obbbbbbbbbbbbbbbo",
+              ".ooooooooooooooo."]
+PAS_CHAO = [
+    ["ooooooo...ooooooo", "oqqRRxxo.ohhjjJJo", ".ooooooojooooooo.", ".......ojo.......", ".......oJo......."],
+    ["...ooooo.ooooo...", "...oqRxxohjjJo...", "....oooojoooo....", ".......ojo.......", ".......oJo......."],
+    [".......ooo.......", "......oqhxo......", "......oRjxo......", ".......ojo.......", ".......oJo......."],
+    ["...ooooo.ooooo...", "...ohjJJoqRRxo...", "....oooojoooo....", ".......ojo.......", ".......oJo......."],
+]
 
 
 def chapeu(im, x, y, fase):
-    """(x,y): canto do gorro (11x6)"""
-    mapa(im, PAS[fase], x, y - 3)
-    mapa(im, GORRO, x, y)
+    """(x,y): canto da aba; a cúpula sobe 2 linhas (11x8) e as pás ficam por cima"""
+    mapa(im, PAS[fase], x, y - 6)
+    mapa(im, GORRO, x, y - 2)
 
 
 def main():
     for nome, (pose, ordem) in SEQ.items():
         for k, i in enumerate(ordem):
-            carteiro(pose, i).save(os.path.join(OUT, "hero_%s_%d.png" % (nome, k)))
+            corre = nome == "run"
+            carteiro(pose, i, corre, k).save(os.path.join(OUT, "hero_%s_%d.png" % (nome, k)))
             cx, cy = POSES[pose][i][:2]
+            cx += 3 if corre else 0
             for fase in range(4):
                 # camada no mesmo quadro e pivô da raposa: acompanha a cabeça sem folga
                 im = Image.new("RGBA", (33, 32), (0, 0, 0, 0))
-                chapeu(im, cx - (5 if pose in ("climb", "hurt") else 4), cy - 1, fase)
+                chapeu(im, cx - (5 if pose == "climb" else 4), cy - 1, fase)
                 im.save(os.path.join(OUT, "helicep_hero_%s_%d_%d.png" % (nome, k, fase)))
     for fase in range(4):
-        im = Image.new("RGBA", (13, 13), (0, 0, 0, 0))
-        chapeu(im, 1, 5, fase)
+        im = Image.new("RGBA", (13, 14), (0, 0, 0, 0))
+        chapeu(im, 1, 6, fase)
         im.save(os.path.join(OUT, "helice_%d.png" % fase))
+        im = Image.new("RGBA", (19, 16), (0, 0, 0, 0))
+        mapa(im, PAS_CHAO[fase], 1, 1)
+        mapa(im, GORRO_CHAO, 1, 6)
+        im.save(os.path.join(OUT, "helicechao_%d.png" % fase))
+    # halo em degraus, atrás do chapéu do mapa
+    halo = Image.new("RGBA", (29, 29), (0, 0, 0, 0))
+    for y in range(29):
+        for x in range(29):
+            d = ((x - 14) ** 2 + (y - 14) ** 2) ** 0.5
+            a = 210 if d <= 9 else 140 if d <= 11.5 else 70 if d <= 14 else 0
+            halo.putpixel((x, y), (255, 238, 150, a))
+    halo.save(os.path.join(OUT, "brilho_helice.png"))
     icone = Image.new("RGBA", (33, 33), "#49eaff")
     icone.alpha_composite(carteiro("idle", 0), (2, 0))
     icone.resize((264, 264), Image.NEAREST).save(os.path.join(OUT, "icon.png"))

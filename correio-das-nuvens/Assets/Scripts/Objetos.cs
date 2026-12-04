@@ -92,10 +92,28 @@ public class Item : MonoBehaviour
     Vector3 origem;
     bool pego;
 
-    void Start() { origem = transform.position; }
+    SpriteRenderer brilho;
+
+    void Start()
+    {
+        origem = transform.position;
+        if (tipo != TipoItem.ChapeuHelice) return;
+        // halo atrás do chapéu, para ele chamar atenção no mapa (só visual)
+        GameObject g = new GameObject("Brilho");
+        g.transform.SetParent(transform, false);
+        brilho = g.AddComponent<SpriteRenderer>();
+        brilho.sprite = Res.S("brilho_helice");
+        brilho.sortingOrder = 5;
+    }
 
     void Update()
     {
+        if (brilho != null)
+        {
+            brilho.color = new Color(1f, 1f, 1f, 0.75f + 0.25f * Mathf.Sin(Time.time * 4f));
+            transform.position = origem + new Vector3(0f, Mathf.Round(Mathf.Sin(Time.time * 2.5f) * 3f) / 16f, 0f);
+            return;
+        }
         if (GetComponent<Fujona>() == null) transform.position = origem + new Vector3(0f, Mathf.Sin(Time.time * 3f + origem.x) * 0.08f, 0f);
     }
 
