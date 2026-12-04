@@ -313,7 +313,7 @@ public class Hero : MonoBehaviour
         {
             Sessao.chapeuHelice = false;
             // o chapéu salta da cabeça e cai girando
-            Particula solto = Particula.Nova(Fx.Pai, "helice_0", (Vector2)transform.position + new Vector2(0f, 1.8f), Color.white, 12);
+            Particula solto = Particula.Nova(Fx.Pai, "helice_0", (Vector2)transform.position + new Vector2(0f, 1.4f), Color.white, 12);
             solto.vel = new Vector2(-lado * 3f, 6f);
             solto.gravidade = 16f;
             solto.giro = lado * 360f;
