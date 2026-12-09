@@ -171,10 +171,21 @@ public class Mundo : MonoBehaviour
 
     bool Solido(int x, int y) { return Em(x, y) == '#'; }
 
+    // regiões de 5x3 blocos com muita pedra ou quase nenhuma; dentro delas cada bloco sorteia o seu grupo
+    static int Acaso(int a, int b) { int h = unchecked(a * 73856093 ^ b * 19349663); h ^= h >> 13; h = unchecked(h * 1274126177); h ^= h >> 16; return h & 0x7fffffff; }
+
+    static int VarTerra(int x, int y)
+    {
+        bool rochoso = Acaso(Mathf.FloorToInt(x / 5f), Mathf.FloorToInt(y / 3f)) % 100 < 55;
+        int r = Acaso(x + 101, y + 57) % 100;
+        if (rochoso) return r < 20 ? r % 4 : 4 + r % 6;
+        return r < 85 ? r % 4 : 4 + r % 6;
+    }
+
     void CriarBloco(int x, int y)
     {
         int m = (Solido(x, y + 1) ? 1 : 0) | (Solido(x + 1, y) ? 2 : 0) | (Solido(x, y - 1) ? 4 : 0) | (Solido(x - 1, y) ? 8 : 0);
-        Sprite("bloco", "tile_" + m + "_" + ((x * 7 + y * 13) % 3), new Vector2(x, y), 0);
+        Sprite("bloco", "tile_" + m + "_" + VarTerra(x, y), new Vector2(x, y), 0);
         if ((m & 4) == 0)
             Sprite("rocha", "under_" + ((x * 5 + y) % 3), new Vector2(x, y - 0.5f), -1);
     }
