@@ -326,7 +326,7 @@ public class Jogo : MonoBehaviour
         Transform t = UI.Tela(raiz, "final", 25);
         UnityEngine.UI.Image c = UI.Imagem(t, "ui_panel", UI.Meio, new Vector2(0f, 130f), new Vector2(760f, 400f));
         UI.Texto(c.transform, "Todas as cartas entregues!", 42, UI.Laranja, UI.Meio, new Vector2(0f, 145f), new Vector2(720f, 60f));
-        UI.Texto(c.transform, "A tempestade passou e Nico voltou para a praça.\n\nCartas: " + Sessao.cartasSoma + " / " + Sessao.cartasMetaSoma +
+        UI.Texto(c.transform, "A tempestade passou e Nico voltou para a praça.\n\nCartas entregues: " + Sessao.cartasSoma +
             "     Moedas: " + Sessao.moedas + "\nTempo total: " + Relogio(Mathf.RoundToInt(Sessao.tempoSoma)) +
             "\nPontos: " + Sessao.pontos + "     Recorde: " + Sessao.Recorde + "\n\nObrigado por jogar!",
             24, UI.Tinta, UI.Meio, new Vector2(0f, -25f), new Vector2(700f, 270f));

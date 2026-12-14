@@ -111,6 +111,14 @@ def outono(c, v):
     return c
 
 
+def faixa(img, escuro, claro):
+    """leva as cores do plano para uma faixa curta de valor, mantendo a ordem (e o desenho)"""
+    luz = lambda c: c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
+    cores = [c[:3] for c in set(img.getdata()) if c[3]]
+    a, b = min(map(luz, cores)), max(map(luz, cores))
+    return por_pixel(img, lambda c, x, y: tuple(round(e + (f - e) * (luz(c) - a) / (b - a)) for e, f in zip(escuro, claro)))
+
+
 def bosque():
     ts = floresta("environment", "layers", "tileset.png")
 
@@ -234,7 +242,7 @@ def bosque():
 
     # fundo como no pacote, um pouco mais pálido para o carteiro e o chão se destacarem
     ceu = floresta("environment", "layers", "background.png")
-    salva(por_pixel(ceu, lambda c, x, y: mistura(c, (252, 246, 224), 0.74)), "b_bg_0")
+    salva(faixa(ceu, (228, 220, 190), (246, 240, 208)), "b_bg_0")
     meio = floresta("environment", "layers", "middleground.png")
     # o alto do pacote é uma faixa lisa; sai tudo o que é liso e ligado à borda de cima, ficam as folhas
     liso = meio.getpixel((0, 0))
@@ -244,7 +252,7 @@ def bosque():
             if px[x, y] != liso:
                 break
             px[x, y] = (0, 0, 0, 0)
-    salva(por_pixel(meio, lambda c, x, y: mistura(c, (246, 240, 216), 0.84)), "b_bg_1")
+    salva(faixa(meio, (176, 166, 130), (214, 204, 168)), "b_bg_1")
 
 
 # ---------- Fase 3: noite ----------
@@ -298,15 +306,16 @@ def noite():
               "..kaaook..", ".kkkkkkkk.", "...kffk..."] + ["....kf...."] * 22 + ["...kffk...", "..kffffk..", ".kkkkkkkk."]
     linhas = [l[:10] for l in linhas]
     salva(pix(linhas, {"k": k, "f": f, "h": h, "a": a, "o": o}), "deco_n_lampiao")
-    halo = novo(64, 64)
+    # só clareia: pontos opacos mais claros que o céu, xadrez perto do vidro e esparsos na borda
+    halo = novo(32, 32)
     px = halo.load()
-    for y in range(64):
-        for x in range(64):
-            d = ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** 0.5
-            if d < 15:
-                px[x, y] = (255, 156, 28, 112)
-            elif d < 26:
-                px[x, y] = (255, 134, 20, 60)
+    for y in range(32):
+        for x in range(32):
+            d = ((x - 15.5) ** 2 + (y - 15.5) ** 2) ** 0.5
+            if d < 8 and (x + y) % 2 == 0:
+                px[x, y] = (206, 156, 104, 255)
+            elif 8 <= d < 15 and x % 2 == 0 and y % 2 == 0:
+                px[x, y] = (150, 124, 146, 255)
     salva(halo, "halo")
 
     # céu: o mar de nuvens do pacote remapeado para a noite, com estrelas e lua

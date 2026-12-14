@@ -226,6 +226,8 @@ public class Particula_Sobe : MonoBehaviour
             // carta pega na beirada: o aviso não sai cortado
             float meia = Cam.I.cam.orthographicSize * Cam.I.cam.aspect - 2f, cx = Cam.I.transform.position.x;
             Vector3 p = transform.position;
+            // nem por baixo do placar, no alto
+            p.y = Mathf.Min(p.y, Cam.I.transform.position.y + Cam.I.cam.orthographicSize * 0.55f);
             p.x = Mathf.Clamp(p.x, cx - meia, cx + meia);
             transform.position = p;
         }
