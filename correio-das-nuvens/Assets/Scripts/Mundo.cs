@@ -159,7 +159,7 @@ public class Mundo : MonoBehaviour
                 Sprite("luz", "halo", pe + new Vector2(0f, 2.1f), -2);
                 break;
             case 'f': Sprite("bandeiras", tema == "b_" ? "deco_b_arvore" : "deco_" + tema + "flags", pe, -5); break;
-            case 'x': Sprite("caixote", tema == "b_" ? "deco_b_cogu1" : "deco_" + tema + "crate", pe, -1); break;
+            case 'x': Sprite("caixote", tema == "b_" ? "deco_b_cogu0" : "deco_" + tema + "crate", pe, -1); break;
             case 'v': Sprite("cerca", tema == "b_" ? "deco_b_folhas" : "deco_" + tema + "fence", pe, -1); break;
         }
     }
@@ -216,6 +216,8 @@ public class Mundo : MonoBehaviour
         // nas beiradas do bosque a variante muda bloco a bloco, sem seguir as regiões de pedra
         int v = tema == "b_" && ((m & 5) != 5) ? Acaso(x + 7, y + 3) % 10 : VarTerra(x, y);
         Sprite("bloco", tema + "tile_" + m + "_" + v, new Vector2(x, y), 0);
+        if (tema == "b_" && (m & 1) == 0 && Em(x, y + 1) == '.' && Acaso(x + 3, y + 11) % 4 == 0)
+            Sprite("tufo", "deco_b_tufo" + (Acaso(x, y) % 2), new Vector2(x, y + 0.5f), -1);
         // no bosque o que pende é cipó, grande: só em alguns blocos
         if ((m & 4) == 0 && (tema != "b_" || Acaso(x, y) % 7 == 0))
             Sprite("rocha", tema + "under_" + (tema == "b_" ? Acaso(y, x) % 3 : (x * 5 + y) % 3), new Vector2(x, y - 0.5f + (tema == "b_" ? 0.25f : 0f)), -1);

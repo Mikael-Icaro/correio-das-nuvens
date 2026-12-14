@@ -178,6 +178,9 @@ public class Hud : MonoBehaviour
 
         Image p2 = UI.Imagem(t, "ui_panel", sd, new Vector2(-14f, -12f), new Vector2(270f, 108f));
         iconeCarta = UI.Imagem(p2.transform, "letter_0", se, new Vector2(10f, -8f), new Vector2(76f, 66f));
+        // o pulo do envelope cresce a partir do meio, sem avançar sobre o número
+        iconeCarta.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        iconeCarta.rectTransform.anchoredPosition = new Vector2(48f, -41f);
         cartas = UI.Texto(p2.transform, "", 36, UI.Tinta, se, new Vector2(92f, -16f), new Vector2(160f, 46f), TextAnchor.MiddleLeft);
         extra = UI.Texto(p2.transform, "", 19, UI.Azul, se, new Vector2(20f, -70f), new Vector2(240f, 28f), TextAnchor.MiddleLeft);
 
@@ -219,10 +222,10 @@ public class Hud : MonoBehaviour
             vidas[i].sprite = Res.S(i < Sessao.vidas ? "ui_life" : "ui_lifeempty");
         }
         pontos.text = "Pontos  " + Sessao.pontos.ToString("00000");
-        cartas.text = Sessao.cartas + " / " + Sessao.cartasMeta;
+        cartas.text = Contagem.Cartas();
         cartas.color = Sessao.cartas >= Sessao.cartasMeta ? new Color32(30, 140, 80, 255) : (Color32)UI.Tinta;
         if (Sessao.cartas != cartasAntes) { cartasAntes = Sessao.cartas; pulsoAte = Time.time + 0.3f; }
-        float k = 1f + Mathf.Max(0f, pulsoAte - Time.time);
+        float k = 1f + Mathf.Max(0f, pulsoAte - Time.time) * 0.5f;
         iconeCarta.transform.localScale = new Vector3(k, k, 1f);
 
         string e = "Moedas " + Sessao.moedas;

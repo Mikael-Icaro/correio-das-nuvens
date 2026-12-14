@@ -130,7 +130,7 @@ public class Item : MonoBehaviour
                 if (GetComponent<Fujona>() != null) Jogo.I.hud.Aviso("Pegou a carta fujona! +500", 3f);
                 Som.Toca("letter");
                 Fx.Estouro(p, "fx_spark", new Color(1f, 0.9f, 0.4f), 12, 5f, 3f);
-                Fx.Texto(p, "Carta " + Sessao.cartas + "/" + Sessao.cartasMeta, Color.white);
+                Fx.Texto(p, Sessao.cartas > Sessao.cartasMeta ? "Carta extra!" : "Carta " + Sessao.cartas + "/" + Sessao.cartasMeta, Color.white);
                 if (Sessao.cartas == Sessao.cartasMeta) Jogo.I.hud.Aviso("Cartas suficientes! Leve ao posto do correio", 3.5f);
                 break;
             case TipoItem.Moeda:

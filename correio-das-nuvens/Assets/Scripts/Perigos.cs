@@ -185,7 +185,7 @@ public class Raio : MonoBehaviour
 {
     public const float Periodo = 3.4f, Aviso = 1.2f, Queda = 0.35f, Alto = 5.2f;
     float t, proximaFaisca;
-    SpriteRenderer nuvem, raio, chao;
+    SpriteRenderer nuvem, raio, chao, guia;
     bool caindo, avisou;
     Vector2 pe;
     // o raio acabou de cair: é a hora de passar
@@ -200,7 +200,10 @@ public class Raio : MonoBehaviour
         raio.drawMode = SpriteDrawMode.Tiled;
         raio.size = new Vector2(14f / 16f, Alto - 0.5f);
         chao = Peca("raio_aviso_0", pe, 8);
-        raio.enabled = chao.enabled = false;
+        guia = Peca("raio_guia_0", pe + new Vector2(0f, (Alto - 0.5f) * 0.5f), 7);
+        guia.drawMode = SpriteDrawMode.Tiled;
+        guia.size = new Vector2(7f / 16f, Alto - 1f);
+        raio.enabled = chao.enabled = guia.enabled = false;
     }
 
     SpriteRenderer Peca(string sprite, Vector2 pos, int ordem)
@@ -224,10 +227,10 @@ public class Raio : MonoBehaviour
         bool perto = h != null && Mathf.Abs(h.transform.position.x - pe.x) < 11f && Mathf.Abs(h.transform.position.y - pe.y) < 7f;
 
         nuvem.transform.position = pe + new Vector2(0f, Alto + Mathf.Round(Mathf.Sin(Time.time * 1.7f + pe.x) * 2f) / 16f);
-        nuvem.color = aviso && (int)(t * 10f) % 2 == 0 ? new Color(1f, 0.95f, 0.6f) : Color.white;
+        nuvem.sprite = Res.S(aviso && (int)(t * 8f) % 2 == 0 ? "nuvem_raio_aviso" : "nuvem_raio");
         chao.enabled = aviso;
-        // um raio fraco piscando mostra onde o verdadeiro vai cair
-        raio.color = aviso ? new Color(1f, 0.9f, 0.5f, (int)(t * 10f) % 2 == 0 ? 0.4f : 0.15f) : Color.white;
+        guia.enabled = aviso;
+        if (aviso) guia.sprite = Res.S("raio_guia_" + (int)(t * 8f) % 2);
         if (aviso)
         {
             chao.sprite = Res.S("raio_aviso_" + (int)(t * 12f) % 2);
@@ -241,7 +244,7 @@ public class Raio : MonoBehaviour
                 p.vida = 0.35f;
             }
         }
-        raio.enabled = agora || aviso;
+        raio.enabled = agora;
         if (agora)
         {
             raio.flipX = (int)(t * 20f) % 2 == 0;

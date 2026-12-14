@@ -221,6 +221,14 @@ public class Particula_Sobe : MonoBehaviour
     void Update()
     {
         transform.position += Vector3.up * (1.3f * Time.deltaTime);
+        if (Cam.I != null)
+        {
+            // carta pega na beirada: o aviso não sai cortado
+            float meia = Cam.I.cam.orthographicSize * Cam.I.cam.aspect - 2f, cx = Cam.I.transform.position.x;
+            Vector3 p = transform.position;
+            p.x = Mathf.Clamp(p.x, cx - meia, cx + meia);
+            transform.position = p;
+        }
         if (Time.time > fim) Destroy(gameObject);
     }
 }

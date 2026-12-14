@@ -253,7 +253,7 @@ public class Jogo : MonoBehaviour
         Sessao.SalvarRecorde();
         if (Fase.Atual == Fase.Todas.Length) { Final(); yield break; }
         Fim("Entrega concluída!",
-            "Cartas: " + Sessao.cartas + " / " + Sessao.cartasMeta + "\nMoedas: " + Sessao.moedas +
+            "Cartas: " + Contagem.Cartas() + "\nMoedas: " + Sessao.moedas +
             "\nTempo: " + Relogio(tempo) + "  (bônus " + bonusTempo + ")" +
             "\nVidas restantes: " + Sessao.vidas + "  (bônus " + bonusVida + ")\n\nTotal: " + Sessao.pontos,
             ("Próxima fase", Proxima));
@@ -318,9 +318,8 @@ public class Jogo : MonoBehaviour
         // os botões ficam no meio: a festa acontece dos dois lados deles
         Animado("menina_parada", 4, 6f, new Vector2(4.5f, 2.5f), 4, false);
         Animado("sapo_parada", 4, 6f, new Vector2(14f, 2.2f), 4, true);
-        GameObject nico = Animado("hero_cheer", 2, 4f, new Vector2(5.9f, 1.5f), 5, false);
-        nico.transform.localScale = Vector3.one * 2f;
-        Animado("letter", 6, 8f, new Vector2(5.2f, 4.4f), 6, false);
+        Animado("hero_cheer", 2, 4f, new Vector2(5.9f, 1.5f), 5, false);
+        Animado("letter", 6, 8f, new Vector2(5.9f, 3.9f), 6, false);
         Animado("letter", 6, 8f, new Vector2(13.4f, 3.9f), 6, false);
         Animado("letter", 6, 8f, new Vector2(15f, 3.1f), 6, false);
 

@@ -60,6 +60,57 @@ def pix(linhas, cores):
 
 # ---------- Fase 2: bosque ----------
 
+SOLO = (65, 43, 15, 255)  # a terra lisa do pacote
+
+# pedras e raízes em três tons, luz de cima à esquerda
+PEDRAS = {
+    "G": ["..cccc..", ".cmmmmm.", "cmmmmmmd", ".mmmmddd", "..dddd.."],
+    "M": [".ccc..", "cmmmd.", "cmmmdd", ".dddd."],
+    "P": [".cc.", "cmmd", ".dd."],
+    "p": ["cm", ".d"],
+    "R": ["cc........", "..mmc.....", "..d..mmc..", "......d.mm", ".........d"],
+    "r": [".....cc", "...cm..", ".cmd...", "mm.d...", "d......"],
+}
+CORES = {"c": (138, 94, 36, 255), "m": (100, 68, 24, 255), "d": (44, 28, 10, 255)}
+GRUPOS = (
+    (("M", 1, 2), ("p", 11, 4), ("P", 7, 10)),
+    (("r", 7, 2), ("P", 1, 9), ("p", 11, 11)),
+    (("G", 6, 7), ("p", 2, 3), ("P", 1, 11)),
+    (("R", 2, 4), ("p", 12, 11), ("P", 4, 11)),
+    (("M", 9, 9), ("P", 2, 2), ("r", 2, 8)),
+    (("G", 1, 1), ("M", 9, 7), ("p", 5, 12)),
+    (("R", 4, 9), ("M", 8, 1), ("p", 1, 5)),
+    (("P", 3, 3), ("P", 10, 5), ("M", 4, 9), ("p", 12, 13)),
+    (("r", 1, 2), ("G", 7, 9), ("p", 11, 2)),
+    (("M", 2, 8), ("R", 5, 1), ("P", 11, 10)),
+)
+
+
+def pedras(c, v):
+    """assenta o grupo v de pedras só onde a terra é lisa: folhas e beiradas ficam como estão"""
+    antes = c.copy()
+    for nome, ox, oy in GRUPOS[v]:
+        for j, linha in enumerate(PEDRAS[nome]):
+            for i, ch in enumerate(linha):
+                x, y = ox + i, oy + j
+                if ch != "." and x < 16 and y < 16 and antes.getpixel((x, y)) == SOLO:
+                    c.putpixel((x, y), CORES[ch])
+    return c
+
+
+def outono(c, v):
+    """em alguns blocos as folhas já viraram: âmbar ou ferrugem, para o chão não repetir"""
+    if v not in (2, 5, 7):
+        return c
+    px = c.load()
+    for y in range(c.height):
+        for x in range(c.width):
+            r, g, b, a = px[x, y]
+            if a and g > r * 0.9 and g > b * 2 and g > 80:
+                px[x, y] = (min(255, r + 48), int(g * (0.82 if v == 5 else 0.95)), b, a)
+    return c
+
+
 def bosque():
     ts = floresta("environment", "layers", "tileset.png")
 
@@ -72,7 +123,8 @@ def bosque():
     # beirada de cima e de baixo: janelas diferentes do mesmo trecho, para o desenho não virar carimbo
     cima_x = (128, 144, 131, 136, 141, 134, 128, 139, 144, 133)
     baixo_x = (112, 160, 144, 116, 164, 154, 112, 148, 160, 120)
-    miolos = ((8, 5), (9, 5), (8, 6), (8, 5), (9, 6), (18, 7), (8, 4), (9, 4), (17, 6), (19, 6))
+    # miolo: terra lisa com pedras; em dois deles o cipó enrolado do pacote
+    miolos = ((8, 5), (9, 5), (8, 5), (9, 5), (9, 6), (8, 5), (9, 5), (8, 6), (8, 5), (9, 5))
     for m in range(16):
         cima, dir_, baixo, esq = m & 1, m & 2, m & 4, m & 8
         for v in range(10):
@@ -92,6 +144,7 @@ def bosque():
                 c = t(*miolos[v])
                 if c.getpixel((8, 8))[3] == 0:
                     c = t(8, 5)
+                c = c.copy()
             elif esq and dir_:
                 if cima and not baixo:
                     c = janela(baixo_x[v], 7)
@@ -109,7 +162,17 @@ def bosque():
             else:
                 c = peca(7)
                 c.paste(peca(10).crop((8, 0, 16, 16)), (8, 0))
-            salva(c, "b_tile_%d_%d" % (m, v))
+            if not baixo:  # terra por trás da folhagem de baixo, para não ficar fresta entre os blocos
+                fundo = novo(16, 16)
+                topo_y = 0 if cima else 6
+                x0, x1 = 0 if esq else 3, 16 if dir_ else 13
+                ImageDraw.Draw(fundo).rectangle([x0, topo_y, x1 - 1, 10], fill=SOLO)
+                fundo.alpha_composite(c)
+                c = fundo
+            salva(outono(pedras(c.copy(), v), v), "b_tile_%d_%d" % (m, v))
+    # tufos de capim do pacote, para quebrar a linha reta do chão
+    for i, col in enumerate((8, 9)):
+        salva(t(col, 2), "deco_b_tufo%d" % i)
 
     for k, col in zip("lmr", (8, 10, 12)):
         salva(t(col, 0), "b_plat_" + k)
@@ -171,7 +234,7 @@ def bosque():
 
     # fundo como no pacote, um pouco mais pálido para o carteiro e o chão se destacarem
     ceu = floresta("environment", "layers", "background.png")
-    salva(por_pixel(ceu, lambda c, x, y: mistura(c, (250, 232, 168), 0.30)), "b_bg_0")
+    salva(por_pixel(ceu, lambda c, x, y: mistura(c, (252, 246, 224), 0.74)), "b_bg_0")
     meio = floresta("environment", "layers", "middleground.png")
     # o alto do pacote é uma faixa lisa; sai tudo o que é liso e ligado à borda de cima, ficam as folhas
     liso = meio.getpixel((0, 0))
@@ -181,7 +244,7 @@ def bosque():
             if px[x, y] != liso:
                 break
             px[x, y] = (0, 0, 0, 0)
-    salva(por_pixel(meio, lambda c, x, y: mistura(c, (214, 178, 70), 0.42)), "b_bg_1")
+    salva(por_pixel(meio, lambda c, x, y: mistura(c, (246, 240, 216), 0.84)), "b_bg_1")
 
 
 # ---------- Fase 3: noite ----------
@@ -193,9 +256,9 @@ def anoitece(c):
 
 def chao_noite(c):
     r, g, b = c
-    if g > r + 15:  # grama ao luar
-        return (min(255, round(r * 0.55 + 26)), min(255, round(g * 0.78 + 30)), min(255, round(b * 0.7 + 74)))
-    return (min(255, round(r * 0.62 + 16)), min(255, round(g * 0.52 + 16)), min(255, round(b * 0.62 + 40)))
+    if g > r + 15:  # grama azul-petróleo ao luar
+        return (min(255, round(r * 0.30 + 18)), min(255, round(g * 0.54 + 22)), min(255, round(b * 0.75 + 58)))
+    return (min(255, round(r * 0.45 + 14)), min(255, round(g * 0.50 + 18)), min(255, round(b * 0.72 + 36)))
 
 
 def noite():
@@ -240,12 +303,10 @@ def noite():
     for y in range(64):
         for x in range(64):
             d = ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** 0.5
-            if d < 14:
-                px[x, y] = (255, 200, 110, 60)
-            elif d < 22:
-                px[x, y] = (255, 190, 100, 34)
-            elif d < 30 and (x + y) % 2 == 0:
-                px[x, y] = (255, 180, 90, 30)
+            if d < 15:
+                px[x, y] = (255, 156, 28, 112)
+            elif d < 26:
+                px[x, y] = (255, 134, 20, 60)
     salva(halo, "halo")
 
     # céu: o mar de nuvens do pacote remapeado para a noite, com estrelas e lua
@@ -334,14 +395,35 @@ def raios():
                 px[x + dx, y] = cor
     salva(b, "raio")
 
-    # aviso no chão: faíscas que piscam alternando
-    y_, w_ = (255, 214, 84, 255), (255, 255, 255, 255)
-    q0 = ["....y.........y.....", "...ywy.......ywy....", "....y....y....y.....", ".y......ywy.......y.",
-          "ywy..y...y...y...ywy", "yyyyyywyyyyyywyyyyyy"]
-    q1 = [".........y..........", ".y......ywy......y..", "ywy......y......ywy.", ".y...y.......y...y..",
-          "....ywy..y..ywy.....", "yyyyyyyywyyyyyyyyyyy"]
-    salva(pix(q0, {"y": y_, "w": w_}), "raio_aviso_0")
-    salva(pix(q1, {"y": y_, "w": w_}), "raio_aviso_1")
+    # nuvem prestes a descarregar: a barriga acende em amarelo
+    acesa = c.copy()
+    px = acesa.load()
+    for y in range(13, h):
+        for x in range(w):
+            if px[x, y][3] and px[x, y] != TINTA:
+                px[x, y] = (255, 246, 190, 255) if y > 19 else (255, 214, 84, 255) if y > 16 else (214, 170, 130, 255)
+    salva(acesa, "nuvem_raio_aviso")
+
+    def faisca(im, cx, cy):
+        """estrelinha de 3 x 3 pixels com contorno escuro, opaca"""
+        for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+            if 0 <= cx + dx < im.width and 0 <= cy + dy < im.height and not im.getpixel((cx + dx, cy + dy))[3]:
+                im.putpixel((cx + dx, cy + dy), TINTA)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            im.putpixel((cx + dx, cy + dy), (255, 214, 84, 255))
+        im.putpixel((cx, cy), (255, 255, 255, 255))
+
+    # aviso no chão: faíscas que pulam, alternando
+    for i, pontos in enumerate((((3, 8), (9, 3), (16, 9), (23, 4)), ((3, 3), (10, 9), (17, 4), (23, 9)))):
+        q = novo(27, 12)
+        for x, y in pontos:
+            faisca(q, x, y)
+        salva(q, "raio_aviso_%d" % i)
+    # guia: pontilhado de faíscas da nuvem ao chão, mostra onde o raio vai cair
+    for i in range(2):
+        g = novo(7, 16)
+        faisca(g, 3, 3 + i * 8)
+        salva(g, "raio_guia_%d" % i)
 
     salva(pix(["w", "w", "w", "w", "w", "w"], {"w": (176, 200, 255, 255)}), "fx_chuva")
     salva(pix([".ff.", "ffff", ".fg.", "..g."], {"f": (214, 140, 34, 255), "g": (120, 100, 20, 255)}), "fx_folha")

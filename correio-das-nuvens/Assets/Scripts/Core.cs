@@ -86,6 +86,16 @@ public static class Ctl
     public static bool Confirma { get { return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space); } }
 }
 
+// cartas além da meta aparecem como extra: "8 / 8 +1", nunca "9 / 8"
+public static class Contagem
+{
+    public static string Cartas()
+    {
+        int extra = Sessao.cartas - Sessao.cartasMeta;
+        return extra > 0 ? Sessao.cartasMeta + " / " + Sessao.cartasMeta + " +" + extra : Sessao.cartas + " / " + Sessao.cartasMeta;
+    }
+}
+
 public static class Sessao
 {
     public const int VidasMax = 5;
