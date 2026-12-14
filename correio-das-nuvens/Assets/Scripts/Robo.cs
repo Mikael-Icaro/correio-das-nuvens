@@ -30,9 +30,18 @@ public class Robo : MonoBehaviour
             Hero h = Hero.I;
             Debug.Log("QA " + linha.Trim() + " => " + (h != null ? h.transform.position.ToString("F1") : "-") +
                 " cartas " + Sessao.cartas + " vidas " + Sessao.vidas);
+            if (h != null && Sessao.vidas <= 0 && (p[0] == "anda" || p[0] == "corre" || p[0] == "salta" || p[0] == "pula")) { Debug.Log("QA MORREU"); break; }
         }
         Debug.Log("QA FIM");
         Application.Quit();
+    }
+
+    static T MaisPerto<T>(T[] lista, float x) where T : Component
+    {
+        T melhor = null;
+        foreach (T i in lista)
+            if (melhor == null || Mathf.Abs(i.transform.position.x - x) < Mathf.Abs(melhor.transform.position.x - x)) melhor = i;
+        return melhor;
     }
 
     void Solta() { Ctl.simX = 0f; Ctl.simY = 0f; Ctl.simPulo = false; Ctl.simCorre = false; }
@@ -44,6 +53,9 @@ public class Robo : MonoBehaviour
         switch (c)
         {
             case "jogar": Jogo.I.Comecar(); yield return new WaitForSeconds(0.5f); Hero.I.invulneravel = p.Length < 2; break;
+            case "fase":     // "fase 2" entra direto na fase, vulnerável
+                Jogo.I.ComecarNa((int)v); yield return new WaitForSeconds(0.5f); break;
+            case "confirma": Jogo.I.SendMessage("Proxima"); yield return new WaitForSeconds(0.5f); break;
             case "espia":
                 Debug.Log("QA espia heroi " + h.transform.position.ToString("F2") + " chao " + h.NoChao + " v " + h.Velocidade + " balsa " + FindAnyObjectByType<Plataforma>().transform.position.ToString("F2"));
                 break;
@@ -74,7 +86,7 @@ public class Robo : MonoBehaviour
                 float d = Mathf.Sign(v - h.transform.position.x);
                 Ctl.simX = d;
                 Ctl.simCorre = c == "corre";
-                while ((v - h.transform.position.x) * d > 0f && Time.time < limite) yield return null;
+                while (h != null && (v - h.transform.position.x) * d > 0f && Time.time < limite) yield return null;
                 Solta();
                 yield return new WaitForSeconds(0.15f);
                 break;
@@ -122,6 +134,59 @@ public class Robo : MonoBehaviour
                 while (!h.NoChao && Time.time < limite) yield return null;
                 Solta();
                 break;
+            case "raio":     // espera o raio perto de x cair
+            {
+                Raio alvo = MaisPerto(FindObjectsByType<Raio>(), v);
+                while (Time.time < limite && !alvo.Livre) yield return null;
+                break;
+            }
+            case "planta":
+            {
+                Planta alvo = MaisPerto(FindObjectsByType<Planta>(), v);
+                if (alvo == null) break;
+                while (Time.time < limite && alvo != null && !alvo.Livre) yield return null;
+                break;
+            }
+            case "abelha":   // espera a abelha perto de x subir
+            {
+                Inimigo alvo = null;
+                foreach (Inimigo i in FindObjectsByType<Inimigo>()) if (i.vertical && Mathf.Abs(i.transform.position.x - v) < 3f) alvo = i;
+                float alto = float.Parse(p[2], System.Globalization.CultureInfo.InvariantCulture);
+                while (Time.time < limite && alvo != null && alvo.transform.position.y < alto) yield return null;
+                break;
+            }
+            case "vento":    // espera a rajada perto de x começar
+            {
+                Vento alvo = MaisPerto(FindObjectsByType<Vento>(), v);
+                while (Time.time < limite && alvo.Soprando) yield return null;
+                while (Time.time < limite && !alvo.Soprando) yield return null;
+                break;
+            }
+            case "bicho":    // "bicho 81 < 79": espera o bicho de chão perto de 81 passar para esse lado
+            {
+                Inimigo alvo = null;
+                foreach (Inimigo i in FindObjectsByType<Inimigo>())
+                    if (!i.voa && (alvo == null || Mathf.Abs(i.transform.position.x - v) < Mathf.Abs(alvo.transform.position.x - v))) alvo = i;
+                float lim = float.Parse(p[3], System.Globalization.CultureInfo.InvariantCulture);
+                while (Time.time < limite && alvo != null && (p[2] == "<" ? alvo.transform.position.x > lim : alvo.transform.position.x < lim)) yield return null;
+                break;
+            }
+            case "vence":    // cumpre a meta de cartas e encosta na casa de entrega (para fotografar as passagens)
+            {
+                Sessao.cartas = Sessao.cartasMeta;
+                Posto posto = FindAnyObjectByType<Posto>();
+                h.invulneravel = true;
+                h.transform.position = posto.transform.position + new Vector3(-0.2f, 0.05f, 0f);
+                h.GetComponent<Rigidbody2D>().position = h.transform.position;
+                Cam.I.Encaixar();
+                yield return new WaitForSeconds(5f);
+                break;
+            }
+            case "comeca": Jogo.I.SendMessage("CarregarFase"); yield return new WaitForSeconds(1f); break;
+            case "morre":
+                Sessao.vidas = 1; Sessao.chapeuHelice = false; h.invulneravel = false; h.Ferir(h.transform.position.x + 1f);
+                yield return new WaitForSeconds(2f); break;
+            case "recomeca": Jogo.I.Recomecar(); yield return new WaitForSeconds(1f); break;
             case "balsa":    // espera a plataforma móvel passar de x ("<" ou ">")
             {
                 Plataforma pl = FindAnyObjectByType<Plataforma>();

@@ -2,6 +2,7 @@
 import os, glob, shutil
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 import gen_cenario
+import gen_fases
 import gen_raposa
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -203,4 +204,5 @@ efeitos()
 interface()
 gen_raposa.main()  # raposa, chapéu de hélice e ícone
 gen_cenario.main()  # casas, menina e fundos
+gen_fases.main()  # fases 2 e 3
 print(len(glob.glob(os.path.join(OUT, "*.png"))), "imagens")

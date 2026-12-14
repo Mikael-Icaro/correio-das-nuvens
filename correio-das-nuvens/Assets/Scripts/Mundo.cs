@@ -10,14 +10,7 @@ public class Mundo : MonoBehaviour
     public int W, H;
     char[,] g;
 
-    static readonly string[] Dicas =
-    {
-        "Setas ou A/D andam. Shift corre. Espaço pula. Recolha as cartas!",
-        "Pise nos gambás para espantá-los. Toldos podem ser atravessados por baixo.",
-        "Corda: segure para cima. No alto, aperte para o lado para soltar.",
-        "VENTO: pule dentro dos riscos brancos e ele leva você bem longe!",
-        "Últimas ilhas! Há vento à frente: pule da beirada.",
-    };
+    string tema = "";
 
     public static Mundo Criar(Transform raiz, string nome)
     {
@@ -45,6 +38,7 @@ public class Mundo : MonoBehaviour
             for (int x = 0; x < W; x++)
                 g[x, y] = linhas[H - 1 - y][x];
 
+        tema = Fase.Agora.tema;
         Transform fx = Filho("Fx");
         Fx.Pai = fx;
         Sessao.cartasTotal = 0;
@@ -56,16 +50,16 @@ public class Mundo : MonoBehaviour
                 char c = g[x, y];
                 Vector2 centro = new Vector2(x, y);
                 Vector2 pe = new Vector2(x, y - 0.5f);
-                if (c >= '1' && c <= '9') { CriarAviso(pe, Dicas[c - '1']); continue; }
+                if (c >= '1' && c <= '9') { CriarAviso(pe, Fase.Agora.dicas[c - '1']); continue; }
                 switch (c)
                 {
                     case '#': CriarBloco(x, y); break;
                     case '=': CriarToldo(x, y); break;
                     case 'T':
-                        Sprite("topo da corda", "ropetop", centro, 1);
+                        Sprite("topo da corda", tema == "b_" ? "b_ropetop" : "ropetop", centro, 1);
                         CriarCorda(x, y);
                         break;
-                    case 'H': Sprite("corda", "rope", centro, 1); CriarCorda(x, y); break;
+                    case 'H': Sprite("corda", tema == "b_" ? "b_rope" : "rope", centro, 1); CriarCorda(x, y); break;
                     case 'P': inicio = pe + new Vector2(0f, 0.05f); break;
                     case 'm': CriarMorador("menina", pe); break;
                     case 'y': CriarMorador("sapo", pe); break;
@@ -79,8 +73,12 @@ public class Mundo : MonoBehaviour
                     case 'U': CriarItem(TipoItem.ChapeuHelice, "helicechao", 4, centro); break;
                     case 'K': CriarItem(TipoItem.Relogio, "clock", 4, centro); break;
                     case '+': CriarItem(TipoItem.Vida, "heal", 4, centro); break;
-                    case 'r': CriarInimigo(false, pe); break;
-                    case 'B': CriarInimigo(true, centro); break;
+                    case 'r': CriarInimigo("robot", false, pe); break;
+                    case 'B': CriarInimigo("bird", true, centro); break;
+                    case 's': CriarInimigo("slug", false, pe); break;
+                    case 'n': CriarInimigo("bee", true, centro); break;
+                    case 'z': CriarPlanta(pe); break;
+                    case 'R': Objeto("raio", pe).AddComponent<Raio>(); break;
                     case 'C':
                         GameObject cp = Sprite("marco", "checkoff_0", pe, 2);
                         cp.AddComponent<Anim>();
@@ -88,9 +86,9 @@ public class Mundo : MonoBehaviour
                         cp.AddComponent<Marco>();
                         break;
                     case 'G':
-                        GameObject posto = Sprite("posto", "goal_0", pe, 2);
+                        GameObject posto = Sprite("posto", "goal_" + tema + "0", pe, tema == "" ? 2 : -2);
                         Gatilho(posto, new Vector2(1.4f, 2.4f), new Vector2(0f, 1.2f));
-                        posto.AddComponent<Posto>();
+                        posto.AddComponent<Posto>().aberto = "goal_" + tema + "1";
                         break;
                     case 'S':
                         GameObject mola = Sprite("mola", "spring_0", pe, 5);
@@ -98,20 +96,16 @@ public class Mundo : MonoBehaviour
                         mola.AddComponent<Mola>();
                         break;
                     case '^':
-                        GameObject esp = Sprite("espinho", "hazard_0", pe, 5);
+                        GameObject esp = Sprite("espinho", (tema == "b_" ? tema : "") + "hazard_0", pe, 5);
                         Gatilho(esp, new Vector2(0.8f, 0.35f), new Vector2(0f, 0.2f));
                         esp.AddComponent<Espinho>();
                         break;
-                    case 'a': Sprite("casa", "deco_house" + (x % 2), pe, -2); break;
-                    case 'b': Sprite("arbusto", "deco_bush", pe, -1); break;
-                    case 'l': Sprite("poste", "deco_lamp", pe, -1); break;
-                    case 'f': Sprite("bandeiras", "deco_flags", pe, -3); break;
-                    case 'x': Sprite("caixote", "deco_crate", pe, -1); break;
-                    case 'v': Sprite("cerca", "deco_fence", pe, -1); break;
+                    default: Enfeite(c, x, pe); break;
                 }
             }
 
         Colisores();
+        if (tema != "") Objeto("clima", Vector2.zero).AddComponent<Clima>().chuva = tema == "n_";
         foreach (string z in zonas) CriarVento(z);
 
         // paredes invisíveis nas bordas
@@ -134,13 +128,47 @@ public class Mundo : MonoBehaviour
         cam.largura = W;
         cam.altura = H;
         cam.Encaixar();
-        Fundo(transform, cam.transform);
+        Fundo(transform, cam.transform, tema);
     }
 
-    public static void Fundo(Transform pai, Transform cam)
+    public static void Fundo(Transform pai, Transform cam, string tema = "")
     {
-        Camada.Criar(pai, cam, "bg_0", -40, 1f, 0f, 1.2f);
-        Camada.Criar(pai, cam, "bg_1", -20, 0.6f, 0f, -10f);
+        Camada.Criar(pai, cam, tema + "bg_0", -40, 1f, 0f, 1.2f);
+        Camada.Criar(pai, cam, tema + "bg_1", -20, 0.6f, 0f, tema == "b_" ? -3.5f : -10f);
+    }
+
+    GameObject Objeto(string nome, Vector2 pos)
+    {
+        GameObject go = new GameObject(nome);
+        go.transform.SetParent(transform, false);
+        go.transform.position = pos;
+        return go;
+    }
+
+    // as mesmas letras do mapa viram o enfeite do tema da fase
+    void Enfeite(char c, int x, Vector2 pe)
+    {
+        switch (c)
+        {
+            case 'a': Sprite("casa", tema == "" ? "deco_house" + (x % 2) : "deco_" + tema + "casa", pe, tema == "b_" ? -4 : -2); break;
+            case 'b': Sprite("arbusto", tema == "b_" ? "deco_b_folhas" : "deco_" + tema + "bush", pe, -1); break;
+            case 'l':
+                if (tema == "b_") { Sprite("cogumelo", "deco_b_cogu0", pe, -1); break; }
+                if (tema == "") { Sprite("poste", "deco_lamp", pe, -1); break; }
+                Sprite("lampiao", "deco_n_lampiao", pe, -1);
+                Sprite("luz", "halo", pe + new Vector2(0f, 2.1f), -2);
+                break;
+            case 'f': Sprite("bandeiras", tema == "b_" ? "deco_b_arvore" : "deco_" + tema + "flags", pe, -5); break;
+            case 'x': Sprite("caixote", tema == "b_" ? "deco_b_cogu1" : "deco_" + tema + "crate", pe, -1); break;
+            case 'v': Sprite("cerca", tema == "b_" ? "deco_b_folhas" : "deco_" + tema + "fence", pe, -1); break;
+        }
+    }
+
+    void CriarPlanta(Vector2 pe)
+    {
+        GameObject go = Sprite("planta", "plant_0", pe, 7);
+        Gatilho(go, new Vector2(0.8f, 1.3f), new Vector2(0f, 0.65f));
+        go.AddComponent<Planta>();
     }
 
     Transform Filho(string nome)
@@ -185,15 +213,18 @@ public class Mundo : MonoBehaviour
     void CriarBloco(int x, int y)
     {
         int m = (Solido(x, y + 1) ? 1 : 0) | (Solido(x + 1, y) ? 2 : 0) | (Solido(x, y - 1) ? 4 : 0) | (Solido(x - 1, y) ? 8 : 0);
-        Sprite("bloco", "tile_" + m + "_" + VarTerra(x, y), new Vector2(x, y), 0);
-        if ((m & 4) == 0)
-            Sprite("rocha", "under_" + ((x * 5 + y) % 3), new Vector2(x, y - 0.5f), -1);
+        // nas beiradas do bosque a variante muda bloco a bloco, sem seguir as regiões de pedra
+        int v = tema == "b_" && ((m & 5) != 5) ? Acaso(x + 7, y + 3) % 10 : VarTerra(x, y);
+        Sprite("bloco", tema + "tile_" + m + "_" + v, new Vector2(x, y), 0);
+        // no bosque o que pende é cipó, grande: só em alguns blocos
+        if ((m & 4) == 0 && (tema != "b_" || Acaso(x, y) % 7 == 0))
+            Sprite("rocha", tema + "under_" + (tema == "b_" ? Acaso(y, x) % 3 : (x * 5 + y) % 3), new Vector2(x, y - 0.5f + (tema == "b_" ? 0.25f : 0f)), -1);
     }
 
     void CriarToldo(int x, int y)
     {
         string k = Em(x - 1, y) != '=' ? "l" : (Em(x + 1, y) != '=' ? "r" : "m");
-        Sprite("toldo", "plat_" + k, new Vector2(x, y + 0.5f), 1);
+        Sprite("toldo", tema + "plat_" + k, new Vector2(x, y + 0.5f), 1);
     }
 
     void CriarCorda(int x, int y)
@@ -228,12 +259,11 @@ public class Mundo : MonoBehaviour
         go.AddComponent<Item>().tipo = tipo;
     }
 
-    void CriarInimigo(bool voa, Vector2 pos)
+    void CriarInimigo(string p, bool voa, Vector2 pos)
     {
-        string p = voa ? "bird" : "robot";
         GameObject go = Sprite(p, p + "_0", pos, 7);
         Anim a = go.AddComponent<Anim>();
-        a.Tocar(Res.Frames(p, 4), voa ? 10f : 8f);
+        a.Tocar(Res.Frames(p, p == "bee" ? 8 : 4), p == "bee" ? 16f : voa ? 10f : p == "slug" ? 6f : 8f);
         a.lento = true;
         Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
@@ -243,7 +273,9 @@ public class Mundo : MonoBehaviour
         Inimigo i = go.AddComponent<Inimigo>();
         i.voa = voa;
         i.alcance = voa ? 3f : 3.5f;
-        i.velocidade = voa ? 2.6f : 1.8f;
+        i.velocidade = voa ? 2.6f : p == "slug" ? 1.1f : 1.8f;
+        // a abelha sobe e desce; o pássaro vai e vem
+        i.vertical = p == "bee";
     }
 
     void CriarAviso(Vector2 pe, string texto)
@@ -261,6 +293,7 @@ public class Mundo : MonoBehaviour
             for (int x = 0; x < W;)
             {
                 char c = g[x, y];
+                if (c == 'Q') { x = CriarGalho(x, y); continue; }
                 if (c != '#' && c != '=' && c != 'T' && c != 'M') { x++; continue; }
                 int x0 = x;
                 bool chao = c == '#', movel = c == 'M';
@@ -288,6 +321,30 @@ public class Mundo : MonoBehaviour
                 }
             }
         }
+    }
+
+    // galho seco: um trecho de Q vira uma peça só, que quebra inteira
+    int CriarGalho(int x0, int y)
+    {
+        int x = x0;
+        while (x < W && g[x, y] == 'Q') x++;
+        int larg = x - x0;
+        GameObject go = Objeto("galho", new Vector2(x0 + (larg - 1f) / 2f, y));
+        BoxCollider2D b = go.AddComponent<BoxCollider2D>();
+        b.size = new Vector2(larg, 0.3f);
+        b.offset = new Vector2(0f, 0.35f);
+        b.usedByEffector = true;
+        PlatformEffector2D e = go.AddComponent<PlatformEffector2D>();
+        e.useOneWay = true;
+        e.surfaceArc = 170f;
+        Galho gl = go.AddComponent<Galho>();
+        gl.col = b;
+        for (int i = 0; i < larg; i++)
+        {
+            GameObject s = Sprite("pedaço de galho", "galho_" + (i == 0 ? "l" : i == larg - 1 ? "r" : "m"), new Vector2(x0 + i, y + 0.5f), 1);
+            gl.pecas.Add(s.GetComponent<SpriteRenderer>());
+        }
+        return x;
     }
 
     void CriarVento(string linha)

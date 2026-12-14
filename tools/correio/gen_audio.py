@@ -153,7 +153,41 @@ def main():
     save("win", seq(2.6, [(at, bell(n, .8), 1) for at, n in ((0, 72), (.15, 76), (.3, 79), (.45, 84), (.75, 81), (.9, 84), (1.05, 88))] +
                      [(1.05 + j * .02, pluck(n, 1.5, .998), .5) for j, n in enumerate([60, 64, 67, 72])]), .7)
     save("gameover", seq(2.0, [(at, pluck(n, .8, .997), 1) for at, n in ((0, 67), (.3, 64), (.6, 60), (.95, 55))] + [(.95, bass(36, 1), .8)]), .65)
+    fases()
     print("áudio ok")
+
+
+def fases():
+    """trilhas e efeitos das fases 2 e 3; ficam no fim para os sons da fase 1 saírem iguais"""
+    # fase 2: outono, mais lenta, em lá menor
+    A = [(0, 81, 1), (1, 76, .5), (1.5, 79, .5), (2, 81, 1.5)]
+    B = [(0, 77, 1), (1, 81, 1), (2, 84, .5), (2.5, 81, .5), (3, 77, 1)]
+    C = [(0, 79, 1.5), (1.5, 76, .5), (2, 72, 2)]
+    D = [(0, 74, .5), (.5, 76, .5), (1, 79, 1), (2, 74, 1), (3, 71, 1)]
+    E = [(0, 76, 1), (1, 72, 1), (2, 69, 2)]
+    music("music_level2", 100, ["Am", "F", "C", "G", "Am", "F", "G", "Am", "Dm", "Am", "F", "C", "Dm", "F", "G", "Am"],
+          motif([A, B, C, D, A, B, D, E, B, A, B, C, B, C, D, E]), swing=.1)
+    # fase 3: tempestade, menor e mais apressada
+    F = [(0, 69, .5), (.5, 72, .5), (1, 76, 1), (2.5, 74, .5), (3, 72, 1)]
+    G = [(0, 74, .5), (.5, 77, .5), (1, 81, 1.5), (3, 77, 1)]
+    H = [(0, 76, 1), (1, 71, 1), (2, 67, 1), (3, 71, 1)]
+    I = [(0, 72, .5), (.5, 71, .5), (1, 69, 2.5)]
+    music("music_level3", 126, ["Am", "Am", "Dm", "Em", "Am", "F", "Em", "Am", "Dm", "Dm", "Am", "Am", "F", "G", "Em", "Am"],
+          motif([F, I, G, H, F, G, H, I, G, G, F, I, G, H, H, I]), swing=0, level=.8)
+
+    save("crack", noise(.14, 700, 3500) * np.exp(-t_(.14) * 28) + .6 * seq(.14, [(.06, noise(.03, 1500, 5000), 1)]), .5)
+    save("snap", noise(.3, 200, 2500) * np.exp(-t_(.3) * 14) + .7 * sweep(330, 90, .3, "tri") * np.exp(-t_(.3) * 9), .65)
+    save("chomp", seq(.22, [(0, noise(.06, 500, 2500) * np.exp(-t_(.06) * 60), 1), (.09, noise(.08, 300, 1800) * np.exp(-t_(.08) * 40), 1),
+                            (.09, sweep(220, 90, .08), .7)]), .55)
+    save("zap", sweep(1200, 2400, .22, "tri") * (np.sin(2 * np.pi * 45 * t_(.22)) > 0), .3)
+    trovao = noise(1.4, 40, 400) * np.exp(-t_(1.4) * 2.6)
+    trovao[:int(.12 * SR)] += noise(.12, 1000, 7000) * np.exp(-t_(.12) * 30)
+    save("thunder", trovao, .75)
+    # chuva: ruído contínuo com pingos; o começo emenda no fim
+    chuva = noise(4.0, 1500, 7000) * .35
+    for at in rng.uniform(0, 4.0, 260):
+        mix(chuva, at, noise(.012, 2000, 9000) * np.exp(-t_(.012) * 300), rng.uniform(.3, .9), True)
+    save("rain", chuva, .3)
 
 
 main()

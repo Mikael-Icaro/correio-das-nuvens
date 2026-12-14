@@ -153,6 +153,10 @@ public class Hud : MonoBehaviour
     Image iconeCarta;
     int cartasAntes;
     float pulsoAte;
+    Image clarao;
+
+    // relâmpago: a tela clareia por um instante
+    public void Clarao() { if (clarao != null) clarao.color = new Color(0.85f, 0.88f, 1f, 0.28f); }
 
     public static Hud Criar(Transform pai)
     {
@@ -166,6 +170,7 @@ public class Hud : MonoBehaviour
         Transform t = transform;
         Vector2 se = new Vector2(0f, 1f), sd = new Vector2(1f, 1f), sm = new Vector2(0.5f, 1f), bm = new Vector2(0.5f, 0f);
 
+        clarao = UI.Veu(t, new Color(1f, 1f, 1f, 0f));
         Image p1 = UI.Imagem(t, "ui_panel", se, new Vector2(14f, -12f), new Vector2(268f, 108f));
         for (int i = 0; i < vidas.Length; i++)
             vidas[i] = UI.Imagem(p1.transform, "ui_life", se, new Vector2(18f + i * 46f, -12f), new Vector2(44f, 44f));
@@ -176,7 +181,7 @@ public class Hud : MonoBehaviour
         cartas = UI.Texto(p2.transform, "", 36, UI.Tinta, se, new Vector2(92f, -16f), new Vector2(160f, 46f), TextAnchor.MiddleLeft);
         extra = UI.Texto(p2.transform, "", 19, UI.Azul, se, new Vector2(20f, -70f), new Vector2(240f, 28f), TextAnchor.MiddleLeft);
 
-        fase = UI.Texto(t, "Fase 1 · Praça das Nuvens", 26, Color.white, sm, new Vector2(0f, -18f), new Vector2(520f, 36f), TextAnchor.MiddleCenter, true);
+        fase = UI.Texto(t, "Fase " + Fase.Atual + " · " + Fase.Agora.nome, 26, Color.white, sm, new Vector2(0f, -18f), new Vector2(520f, 36f), TextAnchor.MiddleCenter, true);
 
         caixaVento = UI.Imagem(t, "ui_buttonsel", sm, new Vector2(0f, -62f), new Vector2(220f, 52f));
         vento = UI.Texto(caixaVento.transform, "VENTO", 28, UI.Tinta, UI.Meio, new Vector2(-24f, 2f), new Vector2(140f, 40f));
@@ -207,6 +212,7 @@ public class Hud : MonoBehaviour
 
     void Update()
     {
+        if (clarao.color.a > 0f) clarao.color = new Color(clarao.color.r, clarao.color.g, clarao.color.b, Mathf.Max(0f, clarao.color.a - Time.deltaTime * 1.4f));
         for (int i = 0; i < vidas.Length; i++)
         {
             vidas[i].gameObject.SetActive(i < Mathf.Max(3, Sessao.vidas));

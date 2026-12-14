@@ -92,6 +92,11 @@ public static class Sessao
     public static int pontos, vidas, cartas, cartasTotal, cartasMeta, moedas;
     public static bool chapeuHelice;
     public static float lentoAte, tempo;
+    // somas da aventura inteira e o estado de quando a fase atual começou
+    public static int cartasSoma, cartasMetaSoma;
+    public static float tempoSoma;
+    static int pontosInicio, vidasInicio, moedasInicio, somaInicio, metaInicio;
+    static float tempoSomaInicio;
 
     // fator de velocidade dos obstáculos (relógio)
     public static float Ritmo { get { return Time.time < lentoAte ? 0.4f : 1f; } }
@@ -102,6 +107,20 @@ public static class Sessao
     {
         pontos = 0; vidas = 3; cartas = 0; moedas = 0; tempo = 0f;
         chapeuHelice = false; lentoAte = 0f;
+        cartasSoma = cartasMetaSoma = 0; tempoSoma = 0f;
+    }
+
+    public static void GuardarInicio()
+    {
+        pontosInicio = pontos; vidasInicio = vidas; moedasInicio = moedas;
+        somaInicio = cartasSoma; metaInicio = cartasMetaSoma; tempoSomaInicio = tempoSoma;
+    }
+
+    // recomeçar a fase: pontos e somas voltam ao que eram na entrada dela
+    public static void VoltarInicio()
+    {
+        pontos = pontosInicio; vidas = vidasInicio; moedas = moedasInicio;
+        cartasSoma = somaInicio; cartasMetaSoma = metaInicio; tempoSoma = tempoSomaInicio;
     }
 
     public static void SalvarRecorde()
@@ -115,7 +134,7 @@ public static class Sessao
 public class Som : MonoBehaviour
 {
     static Som i;
-    AudioSource fx, musica, vento;
+    AudioSource fx, musica, vento, fundo;
     readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
     public static bool mudo;
     static bool forcarMudo;
@@ -133,6 +152,9 @@ public class Som : MonoBehaviour
                 i.musica = go.AddComponent<AudioSource>();
                 i.musica.loop = true;
                 i.musica.volume = 0.55f;
+                i.fundo = go.AddComponent<AudioSource>();
+                i.fundo.loop = true;
+                i.fundo.volume = 0.35f;
                 foreach (AudioClip c in Resources.LoadAll<AudioClip>("Audio")) i.clips[c.name] = c;
             }
             return i;
@@ -170,4 +192,13 @@ public class Som : MonoBehaviour
     }
 
     public static void ParaMusica() { I.musica.Stop(); }
+
+    // som de ambiente em volta contínua (chuva); nome vazio desliga
+    public static void Ambiente(string nome)
+    {
+        if (nome == null || !I.clips.TryGetValue(nome, out AudioClip c)) { I.fundo.Stop(); I.fundo.clip = null; return; }
+        if (I.fundo.clip == c && I.fundo.isPlaying) return;
+        I.fundo.clip = c;
+        I.fundo.Play();
+    }
 }

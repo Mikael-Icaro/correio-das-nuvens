@@ -29,6 +29,7 @@ public class Hero : MonoBehaviour
     public bool NoVento { get; private set; }
     public int DirVento { get; private set; }
     public bool NoChao { get { return noChao; } }
+    public Collider2D Chao { get { return noChao ? chaoCol : null; } }
     public bool Escalando { get { return escalando; } }
     public float Pes { get { return transform.position.y; } }
     public Vector2 Velocidade { get { return rb.linearVelocity; } }
@@ -304,6 +305,9 @@ public class Hero : MonoBehaviour
     {
         if (invulneravel || congelado || Time.time < invencivelAte) return;
         if (escalando) SoltarCorda();
+#if QA
+        Debug.Log("QA DANO em " + transform.position.ToString("F1") + " origem x " + origemX.ToString("F1") + (Sessao.chapeuHelice ? " (chapéu)" : ""));
+#endif
         float lado = transform.position.x >= origemX ? 1f : -1f;
         rb.linearVelocity = new Vector2(lado * 6f, 9f);
         invencivelAte = Time.time + 1.4f;
@@ -331,12 +335,16 @@ public class Hero : MonoBehaviour
     void Cair()
     {
         caiu = true;
+#if QA
+        Debug.Log("QA QUEDA em " + transform.position.ToString("F1") + " balsa " + (FindAnyObjectByType<Plataforma>() != null ? FindAnyObjectByType<Plataforma>().transform.position.x.ToString("F1") : "-"));
+#endif
         Som.Toca("hurt");
         Cam.I.Treme(0.2f, 0.16f);
         if (!invulneravel) Sessao.vidas--;
         else Debug.Log("QA CAIU em " + transform.position);
         if (Sessao.vidas <= 0) { Morrer(); return; }
         Mundo m = Mundo.I;
+        Galho.ReporTodos();
         rb.position = m.Retorno;
         transform.position = m.Retorno;
         rb.linearVelocity = Vector2.zero;

@@ -164,7 +164,7 @@ public class Item : MonoBehaviour
 
 public class Inimigo : MonoBehaviour
 {
-    public bool voa;
+    public bool voa, vertical;
     public float alcance = 3f, velocidade = 1.8f;
     Rigidbody2D rb;
     SpriteRenderer sr;
@@ -193,7 +193,9 @@ public class Inimigo : MonoBehaviour
             t += dt;
             float x = Mathf.Sin(t * velocidade / alcance) * alcance;
             Vector2 alvo = origem + new Vector2(x, Mathf.Sin(t * 2.6f) * 0.7f);
+            if (vertical) alvo = origem + new Vector2(Mathf.Sin(t * 1.1f) * 0.4f, Mathf.Sin(t * 1.9f) * 2f);
             sr.flipX = alvo.x < p.x;
+            if (vertical) sr.flipX = Hero.I != null && Hero.I.transform.position.x > p.x;
             rb.MovePosition(alvo);
             return;
         }
@@ -315,6 +317,7 @@ public class Marco : MonoBehaviour
 
 public class Posto : MonoBehaviour
 {
+    public string aberto = "goal_1";
     bool entregue;
 
     void OnTriggerEnter2D(Collider2D o)
@@ -328,7 +331,7 @@ public class Posto : MonoBehaviour
             return;
         }
         entregue = true;
-        GetComponent<SpriteRenderer>().sprite = Res.S("goal_1");
+        GetComponent<SpriteRenderer>().sprite = Res.S(aberto);
         h.Comemorar();
         Jogo.I.Vitoria(transform.position);
     }
