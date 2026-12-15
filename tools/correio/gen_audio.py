@@ -180,8 +180,13 @@ def fases():
     save("chomp", seq(.22, [(0, noise(.06, 500, 2500) * np.exp(-t_(.06) * 60), 1), (.09, noise(.08, 300, 1800) * np.exp(-t_(.08) * 40), 1),
                             (.09, sweep(220, 90, .08), .7)]), .55)
     save("zap", sweep(1200, 2400, .22, "tri") * (np.sin(2 * np.pi * 45 * t_(.22)) > 0), .3)
-    trovao = noise(1.4, 40, 400) * np.exp(-t_(1.4) * 2.6)
-    trovao[:int(.12 * SR)] += noise(.12, 1000, 7000) * np.exp(-t_(.12) * 30)
+    trovao = np.zeros(int(2.4 * SR))
+    mix(trovao, 0, noise(.35, 2000, 9000) * np.linspace(0, 1, int(.35 * SR)) ** 3 * .35)
+    mix(trovao, .35, noise(.05, 1500, 9000) * np.exp(-t_(.05) * 70), 1.0)
+    mix(trovao, .35, sweep(180, 45, .5) * np.exp(-t_(.5) * 5), .9)
+    rolo = noise(2.0, 35, 260) * np.exp(-t_(2.0) * 2.2)
+    rolo *= 1 + .6 * np.sin(2 * np.pi * 7 * t_(2.0))
+    mix(trovao, .42, rolo, .9)
     save("thunder", trovao, .75)
     # chuva: ruído contínuo com pingos; o começo emenda no fim
     chuva = noise(4.0, 1500, 7000) * .35

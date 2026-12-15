@@ -185,8 +185,8 @@ public class Raio : MonoBehaviour
 {
     public const float Periodo = 3.4f, Aviso = 1.2f, Queda = 0.35f, Alto = 5.2f;
     float t, proximaFaisca;
-    SpriteRenderer nuvem, raio, chao, guia;
-    bool caindo, avisou;
+    SpriteRenderer nuvem, raio, chao, guia, ponta;
+    bool caindo, avisou, chegou;
     Vector2 pe;
     // o raio acabou de cair: é a hora de passar
     public bool Livre { get { return t < 0.3f; } }
@@ -198,12 +198,13 @@ public class Raio : MonoBehaviour
         nuvem = Peca("nuvem_raio", pe + new Vector2(0f, Alto), 8);
         raio = Peca("raio", pe + new Vector2(0f, (Alto - 0.5f) * 0.5f), 7);
         raio.drawMode = SpriteDrawMode.Tiled;
-        raio.size = new Vector2(14f / 16f, Alto - 0.5f);
+        raio.size = new Vector2(18f / 16f, Alto - 0.5f);
+        ponta = Peca("raio_ponta", pe, 8);
         chao = Peca("raio_aviso_0", pe, 8);
         guia = Peca("raio_guia_0", pe + new Vector2(0f, (Alto - 0.5f) * 0.5f), 7);
         guia.drawMode = SpriteDrawMode.Tiled;
         guia.size = new Vector2(7f / 16f, Alto - 1f);
-        raio.enabled = chao.enabled = guia.enabled = false;
+        raio.enabled = chao.enabled = guia.enabled = ponta.enabled = false;
     }
 
     SpriteRenderer Peca(string sprite, Vector2 pos, int ordem)
@@ -244,25 +245,37 @@ public class Raio : MonoBehaviour
                 p.vida = 0.35f;
             }
         }
-        raio.enabled = agora;
+        raio.enabled = ponta.enabled = agora;
         if (agora)
         {
-            raio.flipX = (int)(t * 20f) % 2 == 0;
+            // a luz desce do alto em 3 passos até o chão e só fere quando chega lá
+            float f = Mathf.Clamp01((t - inicioQueda) / (Queda * 0.75f));
+            int passo = f >= 1f ? 3 : Mathf.Min(2, (int)(f * 3f));
+            float alt = (Alto - 0.5f) * (passo + 1) / 4f;
+            if (passo == 3) alt = Alto - 0.5f;
+            raio.size = new Vector2(18f / 16f, alt);
+            raio.transform.position = pe + new Vector2(0f, Alto - 0.5f - alt * 0.5f + 0.5f * 0f);
+            ponta.transform.position = pe + new Vector2(0f, Alto - 0.5f - alt + 0.1f);
+            ponta.enabled = passo < 3;
             if (!caindo)
             {
+                if (perto) Som.Toca("thunder", 0.8f);
+            }
+            if (passo == 3 && !chegou)
+            {
+                chegou = true;
                 Fx.Estouro(pe + Vector2.up * 0.2f, "fx_spark", new Color(1f, 0.9f, 0.4f), 10, 5f);
                 if (perto)
                 {
-                    Som.Toca("thunder", 0.8f);
                     Cam.I.Treme(0.15f, 0.07f);
                     Jogo.I.hud.Clarao();
                 }
             }
-            if (h != null && Mathf.Abs(h.transform.position.x - pe.x) < 0.75f &&
+            if (passo == 3 && h != null && Mathf.Abs(h.transform.position.x - pe.x) < 0.75f &&
                 h.transform.position.y > pe.y - 0.6f && h.transform.position.y < pe.y + Alto - 0.8f)
                 h.Ferir(pe.x);
         }
-        else avisou = false;
+        else { chegou = false; avisou = false; }
         caindo = agora;
     }
 }

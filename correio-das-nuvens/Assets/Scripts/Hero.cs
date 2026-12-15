@@ -104,7 +104,7 @@ public class Hero : MonoBehaviour
         }
         else if (NoVento) anim.Tocar(fVento, 10f);
         else if (!noChao) anim.Tocar(v.y > 0.1f ? fPulo : fQueda, 1f);
-        else if (Mathf.Abs(x) > 0.1f && Mathf.Abs(v.x) > 0.4f) anim.Tocar(Ctl.Corre ? fCorrer : fAndar, Ctl.Corre ? 16f : 12f);
+        else if (Mathf.Abs(x) > 0.1f && Mathf.Abs(v.x) > 0.4f) anim.Tocar(fAndar, Ctl.Corre ? 18f : 12f);
         else anim.Tocar(fParado, 3f);
 
         if (!escalando)

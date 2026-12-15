@@ -393,16 +393,24 @@ def raios():
                 px[x, y] = (76, 72, 116, 255)
     salva(c, "nuvem_raio")
 
-    # trecho do raio (repete na vertical): miolo branco, borda amarela, contorno violeta
-    b = novo(14, 32)
+    # coluna de luz do raio (repete na vertical): halo violeta, borda amarela, miolo branco
+    b = novo(18, 32)
     px = b.load()
-    centro = [7, 7, 6, 6, 5, 5, 4, 4, 5, 6, 7, 8, 9, 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 5, 6, 7, 8, 9, 9, 8, 8, 7]
-    for y, x in enumerate(centro):
-        for dx, cor in ((-3, (120, 92, 190, 255)), (-2, (255, 214, 84, 255)), (-1, (255, 246, 190, 255)), (0, (255, 255, 255, 255)),
-                        (1, (255, 214, 84, 255)), (2, (120, 92, 190, 255))):
-            if 0 <= x + dx < 14:
-                px[x + dx, y] = cor
+    camadas = ((9, (120, 92, 190, 255)), (7, (200, 160, 220, 255)), (5, (255, 214, 84, 255)), (3, (255, 246, 190, 255)), (1, (255, 255, 255, 255)))
+    for y in range(32):
+        for larg, cor in camadas:
+            for x in range(9 - larg // 2, 9 + larg // 2 + 1):
+                if 0 <= x < 18:
+                    px[x, y] = cor
+    for k in range(10):
+        px[(k * 7 + 3) % 18, (k * 11 + 2) % 32] = (255, 246, 190, 255)
     salva(b, "raio")
+    # ponta brilhante da coluna enquanto desce
+    t = novo(18, 3)
+    for x in range(18):
+        for y in range(3):
+            t.putpixel((x, y), (255, 255, 255, 255))
+    salva(t, "raio_ponta")
 
     # nuvem prestes a descarregar: a barriga acende em amarelo
     acesa = c.copy()
