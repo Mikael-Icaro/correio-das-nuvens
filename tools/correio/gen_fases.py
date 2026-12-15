@@ -314,7 +314,9 @@ def noite():
             d = ((x - 15.5) ** 2 + (y - 15.5) ** 2) ** 0.5
             if d < 8 and (x + y) % 2 == 0:
                 px[x, y] = (206, 156, 104, 255)
-            elif 8 <= d < 15 and x % 2 == 0 and y % 2 == 0:
+            elif 8 <= d < 12 and x % 2 == 0 and y % 2 == 0 and (x * 7 + y * 13) % 5 != 0:
+                px[x, y] = (150, 124, 146, 255)
+            elif 12 <= d < 15 and x % 4 == (y // 2) % 2 * 2 and y % 2 == 0 and (x * 5 + y * 11) % 3 != 0:
                 px[x, y] = (150, 124, 146, 255)
     salva(halo, "halo")
 

@@ -8,6 +8,10 @@ using UnityEngine;
 public class Robo : MonoBehaviour
 {
     string pasta;
+    bool imortal;
+
+    // com "-imortal" as vidas não acabam: serve para percorrer a fase inteira e conferir as telas
+    void Update() { if (imortal && Sessao.vidas < 3) Sessao.vidas = 3; }
 
     IEnumerator Start()
     {
@@ -15,6 +19,7 @@ public class Robo : MonoBehaviour
         int i = Array.IndexOf(a, "-qa");
         if (i < 0) yield break;
         pasta = a[i + 1];
+        imortal = Array.IndexOf(a, "-imortal") >= 0;
         Directory.CreateDirectory(pasta);
         string roteiro = File.ReadAllText(a[i + 2]);
         Ctl.simulada = true;
